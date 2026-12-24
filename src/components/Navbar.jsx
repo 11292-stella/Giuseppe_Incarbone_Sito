@@ -46,6 +46,11 @@ export default function Navbar() {
               </NavLink>
             </li>
             <li className="nav-item">
+              <NavLink to="/autore" className={classeLink} data-testid="nav-autore">
+                L'autore
+              </NavLink>
+            </li>
+            <li className="nav-item">
               <NavLink to="/libri/1" className={classeLink} data-testid="nav-prova">
                 Ascolta il capitolo 1
               </NavLink>

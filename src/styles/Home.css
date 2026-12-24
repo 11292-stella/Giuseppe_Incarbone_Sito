@@ -102,14 +102,6 @@
   filter: brightness(1.08);
 }
 
-/* --- Il video --- */
-.home-video-player {
-  width: 100%;
-  border-radius: 4px;
-  background: #000;
-  margin-top: 0.5rem;
-}
-
 /* --- L'autore --- */
 .home-autore {
   display: grid;
@@ -124,6 +116,39 @@
   border-radius: 50%;
   border: 3px solid var(--oro);
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Link d'oro (es. "Leggi la biografia") --- */
+.collegamento-oro {
+  color: var(--oro-chiaro);
+  font-style: italic;
+}
+
+.collegamento-oro:hover,
+.collegamento-oro:focus-visible {
+  color: #fff3cf;
+}
+
+/* --- La pagina dell'autore --- */
+.autore-pagina {
+  text-align: center;
+}
+
+.autore-foto-grande {
+  width: 260px;
+  max-width: 70%;
+  height: auto;
+  border-radius: 50%;
+  border: 3px solid var(--oro);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  margin-bottom: 1.25rem;
+}
+
+.autore-bio {
+  max-width: 680px;
+  margin: 1.5rem auto 2rem;
+  text-align: left;
+  font-size: 1.15rem;
 }
 
 /* --- Piede --- */

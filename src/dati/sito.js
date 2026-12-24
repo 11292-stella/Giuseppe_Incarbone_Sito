@@ -4,7 +4,7 @@ export const LIBRO = {
   titolo: 'Il silenzio verde acqua',
   autore: 'Giuseppe Incarbone',
   citazione: '«Faccio sempre il pagliaccio perché dentro sono troppo serio.»',
-  copertina: '/autore/copertina.jpg',
+  copertina: '/img/copertina.jpg',
   pagine: 378,
   // Copertina flessibile: la pagina del libro su Amazon
   linkCartaceo: 'https://www.amazon.it/dp/B0HX5VYWZN',
@@ -25,7 +25,7 @@ export const TRAMA = [
 
 export const AUTORE = {
   nome: 'Giuseppe Incarbone',
-  foto: '/autore/giuseppe.jpg',
+  foto: '/img/giuseppe.jpg',
   // Data di nascita, per calcolare l'età da sola ogni anno (anno-mese-giorno)
   nascita: '1985-01-05',
   bio: [
@@ -59,7 +59,6 @@ export const DEMO = {
   libroId: 1,
   titolo: 'Il silenzio verde acqua · Capitolo 1',
   sottotitolo: 'La sabbia del Nilo',
-  video: '/video/eco-nel-silenzio-demo.mp4',
 }
 
 // L'età di oggi dalla data di nascita
