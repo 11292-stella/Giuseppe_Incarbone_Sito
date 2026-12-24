@@ -1,11 +1,12 @@
 import { Link } from 'react-router'
 import ScriviAGiuseppe from '../components/ScriviAGiuseppe'
+import Social from '../components/Social'
 import { AUTORE, LIBRO, etaAutore } from '../dati/sito'
 import '../styles/Home.css'
 
 /**
  * La pagina dell'autore: /autore
- * Foto, biografia (l'eta' si aggiorna da sola) e il pulsante per scrivergli.
+ * Foto, biografia (l'eta' si aggiorna da sola), il pulsante per scrivergli e i suoi profili.
  */
 export default function Autore() {
   const eta = etaAutore()
@@ -29,6 +30,8 @@ export default function Autore() {
       </section>
 
       <ScriviAGiuseppe />
+
+      <Social />
     </div>
   )
 }
