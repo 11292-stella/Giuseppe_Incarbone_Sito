@@ -9,7 +9,7 @@ const RIPROVA_OGNI_MS = 30_000
 const MAX_TENTATIVI = 20
 
 /**
- * Le etichette delle voci, nella plancia: [Riccardo] [Giuseppe] [Stella] [🎙 la tua voce]
+ * Le etichette delle voci, nella plancia: [Riccardo] [Giuseppe] [🎙 la tua voce]
  * Le voci arrivano dal servizio voce (GET /api/voce/voci): Riccardo c'e' sempre,
  * le voci clonate solo se Chatterbox risponde. Con una voce sola non c'e' niente da scegliere: non compare.
  * "🎙 la tua voce" apre il registratore (serve Chatterbox, quindi c'e' solo quando c'e' lui):
@@ -57,8 +57,8 @@ export default function SelettoreVoce({ voceScelta, onCambia }) {
   if (elenco.voci.length < 2) return null
 
   // La voce che si sente davvero: quella scelta, se c'e' nell'elenco; altrimenti la predefinita.
-  // (es. scelta "stella" ma Chatterbox spento: legge Riccardo, e l'etichetta accesa e' Riccardo.
-  //  La scelta resta salvata: quando Chatterbox torna, torna anche Stella)
+  // (es. scelta una voce clonata ma Chatterbox spento: legge Riccardo, e l'etichetta accesa e' Riccardo.
+  //  La scelta resta salvata: quando Chatterbox torna, torna anche quella voce)
   const attiva = elenco.voci.some((v) => v.nome === voceScelta) ? voceScelta : elenco.predefinita
 
   return (

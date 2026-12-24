@@ -14,7 +14,7 @@ import '../styles/ControlliLettura.css'
  *   [◀ Indietro]   (⏮)  (SIGILLO)  (⏭)  [1×]   [Avanti ▶]
  *        ━━━━━━━━━━━━━●──────────   Pagina 1 di 3
  *     ↶ torna alla pagina del libro   ⟲ ricomincia   ⛶ schermo intero
- *          voce [Riccardo] [✦ Giuseppe] [✦ Stella] [🎙 la tua voce]
+ *          voce [Riccardo] [✦ Giuseppe] [🎙 la tua voce]
  *        [Notte] [Pioggia] [Bosco] [Mare] [Città]
  *
  * @param voce              quello che restituisce useVoceNarrante (anche la voce scelta e cambiaVoce)

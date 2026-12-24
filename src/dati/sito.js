@@ -41,7 +41,6 @@ export const DEMO = {
   titolo: 'Il silenzio verde acqua · Capitolo 1',
   sottotitolo: 'La sabbia del Nilo',
   video: '/video/eco-nel-silenzio-demo.mp4',
-  repository: 'https://github.com/11292-stella/Eco-Nel-Silenzio',
 }
 
 // L'età di oggi dalla data di nascita

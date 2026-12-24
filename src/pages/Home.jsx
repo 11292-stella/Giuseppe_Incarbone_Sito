@@ -47,26 +47,31 @@ export default function Home() {
 
       {/* --- La prova del lettore --- */}
       <section className="pannello home-prova" data-testid="home-prova">
-        <h2>Ascolta il primo capitolo</h2>
+        <h2>Prima di comprarlo, ascoltalo</h2>
         <p>
-          Apri il libro e lascia che una voce te lo legga, una frase alla volta, con le immagini
-          d'atmosfera che scorrono accanto. La prova comprende solo il primo capitolo,
-          «{DEMO.sottotitolo}».
+          Lo so, comprare un libro a scatola chiusa è come accettare la minestra calda ad agosto:
+          un atto di fede. Allora facciamo così: il primo capitolo, «{DEMO.sottotitolo}», te lo regalo.
+          E non devi nemmeno leggerlo: te lo leggo io, mentre le pagine girano da sole.
         </p>
         <Link to={`/libri/${DEMO.libroId}`} className="btn btn-leggi-grande" data-testid="home-apri-lettore">
           ❦ Apri il primo capitolo
         </Link>
         <p className="home-nota">
-          Voce sintetica Riccardo (Piper). Funziona meglio con il volume acceso e da computer.
+          Alza il volume. Si sente meglio da computer, ma anche dal telefono fa la sua figura.
         </p>
       </section>
 
       {/* --- Il video del lettore completo --- */}
       <section className="pannello home-video" data-testid="home-video">
-        <h2>Eco nel Silenzio, il lettore completo</h2>
+        <h2>Ti secca leggere? Ti capisco.</h2>
         <p>
-          Il lettore è un progetto di Stella Marucelli: carica un PDF, lo divide in pagine e frasi e lo fa
-          leggere da una voce narrante, anche con le voci clonate dei lettori. Nel video, tutto quello che fa.
+          Trecentosettantotto pagine non sono uno scherzo, lo dico io che le ho scritte.
+          Se ti secca leggerle puoi sfruttare un'intelligenza artificiale e fartele leggere:
+          tu ti sdrai, lei si stanca. Sceglie la voce, gira le pagine, accende pure la luce giusta
+          (luna, pioggia, bosco o mare, decidi tu). Nel video vedi come funziona.
+        </p>
+        <p>
+          Io nel frattempo vado a mangiare questa finestra. Volevo dire minestra.
         </p>
         <video className="home-video-player" src={DEMO.video} poster="/video/poster.jpg" controls preload="metadata" playsInline>
           Il tuo browser non riesce a mostrare il video.
@@ -86,11 +91,8 @@ export default function Home() {
 
       <footer className="home-piede">
         <p>
-          © {new Date().getFullYear()} {AUTORE.nome} · «{LIBRO.titolo}» è pubblicato in autonomia su Amazon.
-        </p>
-        <p>
-          Sito e lettore realizzati da Stella Marucelli ·{' '}
-          <a href={DEMO.repository} target="_blank" rel="noopener noreferrer">il codice del progetto</a>
+          © {new Date().getFullYear()} {AUTORE.nome} · «{LIBRO.titolo}» è disponibile su Amazon,
+          in copertina flessibile ed eBook Kindle.
         </p>
       </footer>
     </div>

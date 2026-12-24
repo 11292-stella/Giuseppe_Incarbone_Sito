@@ -12,7 +12,7 @@ export async function elencoLibri() {
 
 /**
  * Una pagina del capitolo: { libroId, numero, totalePagine, frasi: [{ numero, testo, audio }] }
- * La voce non serve: gli mp3 sono gia' pronti (voce Riccardo di Piper).
+ * La voce non serve: gli mp3 sono gia' pronti (voce di Giuseppe).
  */
 export async function paginaLibro(id, numero) {
   const risposta = await fetch(`${BASE}/pagine/${numero}.json`)

@@ -1,0 +1,61 @@
+"""
+Rifa' gli mp3 del capitolo 1 con la voce clonata di Giuseppe (Chatterbox), usando il servizio voce
+del progetto completo Eco_Nel_Silenzio che gira sul PC (serve la scheda video).
+
+Come si usa:
+  1. Avvia Eco_Nel_Silenzio come al solito: Docker di Chatterbox (porta 5051) e servizio voce (porta 8082).
+     Controlla nel browser: http://localhost:8082/api/voce/voci  -> deve esserci "giuseppe".
+  2. Dalla cartella Giuseppe_Incarbone_Sito:
+       python tools\\voce_giuseppe.py
+  3. Finito (circa 15-25 minuti), pubblica:
+       git add .
+       git commit -m "Capitolo 1 letto con la voce di Giuseppe"
+       git push
+
+Se si interrompe, rilancialo: le frasi gia' fatte non le rifa'.
+Gli mp3 nuovi vanno prima in public/demo/audio-giuseppe; solo quando ci sono TUTTI
+sostituiscono quelli di Riccardo in public/demo/audio (cosi' non si mischiano le due voci).
+"""
+import json
+import shutil
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+SERVIZIO = "http://localhost:8082/api/voce/sintesi"
+VOCE = "giuseppe"
+CARTELLA = Path(__file__).resolve().parent.parent / "public" / "demo"
+NUOVI = CARTELLA / "audio-giuseppe"
+NUOVI.mkdir(exist_ok=True)
+
+frasi = []
+for pagina in sorted((CARTELLA / "pagine").glob("*.json"), key=lambda p: int(p.stem)):
+    frasi += json.loads(pagina.read_text(encoding="utf-8"))["frasi"]
+
+print(f"{len(frasi)} frasi da leggere con la voce di {VOCE}")
+inizio = time.time()
+for i, frase in enumerate(frasi, 1):
+    file = NUOVI / frase["audio"]
+    if file.exists() and file.stat().st_size > 1000:
+        continue
+    testo = frase["testo"].replace("*", "")          # gli asterischi del corsivo non si leggono
+    url = f"{SERVIZIO}?testo={urllib.parse.quote(testo)}&voce={VOCE}"
+    for tentativo in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as risposta:
+                file.write_bytes(risposta.read())
+            break
+        except Exception as errore:
+            print(f"  frase {i}: errore ({errore}), riprovo...")
+            time.sleep(5)
+    else:
+        sys.exit(f"Frase {i} non riuscita: il servizio voce e Chatterbox sono accesi?")
+    minuti = (time.time() - inizio) / 60
+    print(f"[{i}/{len(frasi)}] {minuti:.1f} min · {testo[:60]}")
+
+# Tutte pronte: prendono il posto di quelle di Riccardo
+for file in NUOVI.glob("*.mp3"):
+    shutil.copy2(file, CARTELLA / "audio" / file.name)
+print("Fatto! Ora il capitolo 1 lo legge Giuseppe. Puoi cancellare la cartella public/demo/audio-giuseppe.")

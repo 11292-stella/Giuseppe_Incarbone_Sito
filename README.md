@@ -14,8 +14,8 @@ Rigenerare il capitolo 1 (solo se cambia il testo), con Python:
   python tools/prepara_capitolo.py tools/Capitolo_01.txt tools/modello/it_IT-riccardo-x_low.onnx public/demo
 -->
 
-Sito promozionale del romanzo *Il silenzio verde acqua* di Giuseppe Incarbone, nato come copia
-leggera di **Eco nel Silenzio**, il lettore a microservizi di Stella Marucelli.
+Sito del romanzo *Il silenzio verde acqua* di Giuseppe Incarbone, con una prova del lettore
+**Eco nel Silenzio** sul primo capitolo.
 
 ## Cosa c'è
 
