@@ -1,0 +1,85 @@
+/* Navbar di Eco nel Silenzio: una striscia di carta antica */
+
+.navbar-eco {
+  background-color: #d9c49a;                    /* colore di riserva mentre l'immagine si carica */
+  background-image: url('../assets/navbar.webp');
+  background-size: cover;
+  background-position: center;
+  border-bottom: 3px solid #6b4423;             /* bordo di legno scuro */
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);   /* ombra sul muro sotto */
+}
+
+.navbar-eco .navbar-brand {
+  color: #3b2a1a;                               /* inchiostro */
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.6rem;
+  /* cartiglio: una targhetta di carta chiara, cosi' il nome si legge anche sopra i dorsi scuri */
+  padding: 0.15rem 1rem 0.15rem 0.5rem;
+  border-radius: 6px;
+  background-color: rgba(247, 239, 217, 0.8);
+  box-shadow:
+    inset 0 0 0 1px rgba(107, 68, 35, 0.35),    /* filo color legno */
+    0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.navbar-eco .navbar-brand:hover {
+  color: #6b4423;
+}
+
+.navbar-eco .logo-eco {
+  width: 44px;
+  height: 44px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+
+/* --- Link: un riquadro di carta piu' chiara, leggibile sopra fregi e calligrafia --- */
+.navbar-eco .nav-link {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.15rem;
+  color: #3b2a1a;
+  padding: 0.25rem 0.8rem;
+  margin-left: 0.4rem;
+  border-radius: 4px;
+  background-color: rgba(247, 239, 217, 0.55);
+}
+
+.navbar-eco .nav-link:hover,
+.navbar-eco .nav-link.active {
+  color: #7a2f1f;                               /* rosso mattone */
+  background-color: rgba(247, 239, 217, 0.85);
+}
+
+.navbar-eco .nav-link.active {
+  box-shadow: inset 0 -2px 0 #7a2f1f;           /* sottolineatura della pagina attuale */
+}
+
+.navbar-eco .nav-link.disabled {
+  color: rgba(59, 42, 26, 0.5);
+}
+
+/* etichetta "presto" accanto ai link non ancora pronti */
+.badge-presto {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 4px;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* sul telefono i link vanno uno sotto l'altro: un po' di spazio tra loro */
+@media (max-width: 991px) {
+  .navbar-eco .nav-link {
+    margin: 0.3rem 0 0;
+  }
+}
+
+/* Modalita' immersiva: a schermo intero la navbar sparisce, restano solo libro e plancia.
+   :fullscreen vale per l'elemento a schermo intero, cioe' tutta la pagina (:root = <html>) */
+:root:fullscreen .navbar-eco {
+  display: none;
+}

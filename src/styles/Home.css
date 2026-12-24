@@ -1,0 +1,167 @@
+/* La pagina principale: pannelli scuri e caldi sopra lo sfondo, testi chiari */
+
+.home {
+  max-width: 1050px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.pannello {
+  background: rgba(24, 15, 7, 0.78);
+  border: 1px solid rgba(201, 163, 78, 0.45);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  padding: 2rem 2.25rem;
+  color: rgba(247, 239, 217, 0.92);
+  backdrop-filter: blur(3px);
+}
+
+.pannello h2 {
+  color: var(--oro-chiaro);
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+/* --- Il libro --- */
+.home-libro {
+  display: grid;
+  grid-template-columns: minmax(220px, 340px) 1fr;
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.home-copertina {
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(232, 207, 143, 0.25);
+}
+
+.home-occhiello {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.85rem;
+  color: var(--oro);
+  margin-bottom: 0.25rem;
+}
+
+.home-titolo {
+  color: #9fdccd;                     /* il verde acqua della copertina */
+  font-size: 3rem;
+  line-height: 1.05;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.home-citazione {
+  font-style: italic;
+  font-size: 1.25rem;
+  color: var(--oro-chiaro);
+}
+
+.home-acquisto {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.home-nota {
+  font-size: 0.95rem;
+  font-style: italic;
+  color: rgba(247, 239, 217, 0.7);
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+}
+
+/* --- La prova --- */
+.home-prova {
+  text-align: center;
+}
+
+.home-prova p {
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.btn-leggi-grande {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 1.35rem;
+  padding: 0.6rem 1.8rem;
+  color: var(--inchiostro);
+  background: linear-gradient(180deg, var(--oro-chiaro), var(--oro));
+  border: 1px solid #8a6a2a;
+}
+
+.btn-leggi-grande:hover,
+.btn-leggi-grande:focus-visible {
+  color: var(--inchiostro);
+  filter: brightness(1.08);
+}
+
+/* --- Il video --- */
+.home-video-player {
+  width: 100%;
+  border-radius: 4px;
+  background: #000;
+  margin-top: 0.5rem;
+}
+
+/* --- L'autore --- */
+.home-autore {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.home-foto-autore {
+  width: 100%;
+  height: auto;
+  border-radius: 50%;
+  border: 3px solid var(--oro);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Piede --- */
+.home-piede {
+  text-align: center;
+  font-size: 0.95rem;
+  color: rgba(247, 239, 217, 0.8);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+  padding-bottom: 1rem;
+}
+
+.home-piede a {
+  color: var(--oro-chiaro);
+}
+
+@media (max-width: 768px) {
+  .pannello {
+    padding: 1.25rem;
+  }
+
+  .home-libro,
+  .home-autore {
+    grid-template-columns: 1fr;
+  }
+
+  .home-copertina {
+    max-width: 260px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .home-foto-autore {
+    max-width: 180px;
+    margin: 0 auto;
+    display: block;
+  }
+
+  .home-titolo {
+    font-size: 2.3rem;
+  }
+}

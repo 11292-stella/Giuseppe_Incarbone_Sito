@@ -1,0 +1,3 @@
+{
+  "rewrites": [{ "source": "/((?!demo/|atmosfere/|autore/|video/|assets/).*)", "destination": "/index.html" }]
+}

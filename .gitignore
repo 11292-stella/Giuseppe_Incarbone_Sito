@@ -1,0 +1,6 @@
+node_modules
+dist
+.vercel
+# il modello di Piper (28 MB) e il testo del romanzo non vanno su GitHub
+tools/modello/
+tools/*.txt

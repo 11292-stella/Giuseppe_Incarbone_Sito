@@ -1,0 +1,336 @@
+/* La pagina di lettura: un libro aperto sulla scrivania, testo a sinistra e immagini a destra.
+   I comandi sono nella plancia (ControlliLettura.css). */
+
+.lettura {
+  /* spazio in fondo: scorrendo fino alla fine, il libro sale sopra la plancia fissa */
+  padding-bottom: 9rem;
+}
+
+/* --- Lo sfondo della scrivania, solo in questa pagina: copre il muro della libreria --- */
+.lettura-sfondo {
+  position: fixed;
+  inset: 0;                 /* tutto lo schermo */
+  z-index: -1;              /* dietro a navbar e libro */
+  background: #0d1a20 url('../assets/sfondo-lettura.webp') center bottom / cover no-repeat;
+}
+
+/* --- La scena: l'immagine del libro (ritagliata, sfondo trasparente), sempre in proporzione --- */
+.libro-scena {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  aspect-ratio: 1376 / 655;                      /* le proporzioni del libro ritagliato */
+  background: url('../assets/libro-aperto.webp') center / contain no-repeat;
+  container-type: inline-size;                   /* permette di usare "cqw" qui dentro */
+  filter: drop-shadow(0 25px 25px rgba(0, 0, 0, 0.7));   /* l'ombra del libro sulla scrivania */
+}
+
+/* --- Le due pagine, posizionate in percentuale sopra la carta disegnata --- */
+.libro-pagina {
+  position: absolute;
+  top: 11%;
+  height: 64%;
+  width: 31%;
+  overflow: hidden;
+}
+
+.libro-pagina-sx {
+  left: 15.5%;
+  color: var(--inchiostro);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.3cqw;                             /* 1cqw = 1% della larghezza del libro: il testo cresce con lui */
+  line-height: 1.6;
+  text-align: justify;
+  hyphens: auto;                                 /* trattini a fine riga, come nei libri */
+  transition: opacity 0.3s ease;
+}
+
+.libro-pagina-dx {
+  left: 54%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* mentre arriva la pagina nuova il testo si sbiadisce un po' */
+.libro-pagina-sx[aria-busy='true'] {
+  opacity: 0.45;
+}
+
+/* lettera iniziale grande, come nei libri antichi */
+.libro-pagina-sx p::first-letter {
+  float: left;
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 3em;
+  line-height: 0.9;
+  padding: 0.1em 0.15em 0 0;
+  color: #7a2f1f;
+}
+
+/* il fregio al posto delle immagini, finche' non ci sono */
+.libro-fregio {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 4cqw;
+  color: rgba(107, 68, 35, 0.35);
+}
+
+/* ================= A5 – La frase letta: luce di candela ================= */
+
+/* ogni frase e' un pezzo a se': la voce evidenzia quella che sta leggendo */
+.frase {
+  border-radius: 4px;
+  /* una frase lunga va a capo su piu' righe: cosi' ogni riga ha i suoi angoli arrotondati e il suo bagliore */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  /* dissolvenza morbida tra una frase e l'altra */
+  transition: background-color 0.6s ease, box-shadow 0.6s ease, opacity 0.6s ease;
+}
+
+/* Effetto riflettore: mentre una frase e' illuminata, le altre si attenuano.
+   :has() = "la pagina che CONTIENE una frase letta" */
+.libro-pagina-sx:has(.frase-letta) .frase:not(.frase-letta) {
+  opacity: 0.5;
+}
+
+/* La frase che la voce sta leggendo: luce di candela ambrata con un tocco di magia */
+.frase-letta {
+  color: #2b1806;                                  /* inchiostro piu' scuro: nitido sulla luce */
+  /* ambra calda con un riflesso piu' chiaro al centro, che scorre piano da sinistra a destra */
+  background-image: linear-gradient(
+    100deg,
+    rgba(255, 176, 60, 0.6) 0%,
+    rgba(255, 214, 120, 0.95) 45%,
+    rgba(255, 176, 60, 0.6) 90%
+  );
+  background-size: 250% 100%;
+  animation:
+    candela 2.4s ease-in-out infinite,             /* l'alone che respira */
+    riflesso 5s linear infinite;                   /* la luce che scorre */
+}
+
+/* L'alone: vicino intenso + luce arancio larga, che cresce e cala come una fiamma */
+@keyframes candela {
+  0%, 100% {
+    box-shadow:
+      0 0 0.3em 0.15em rgba(255, 185, 70, 0.85),
+      0 0 1.3em 0.5em rgba(255, 140, 30, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0.5em 0.25em rgba(255, 200, 90, 1),
+      0 0 2em 0.8em rgba(255, 150, 40, 0.6);
+  }
+}
+
+/* Il riflesso dorato che attraversa la frase */
+@keyframes riflesso {
+  from { background-position: 100% 0; }
+  to   { background-position: -150% 0; }
+}
+
+/* La lucina fatata: due stelle d'oro che scintillano a turno, all'inizio e alla fine */
+.frase-letta::before,
+.frase-letta::after {
+  content: '✦';
+  display: inline-block;
+  font-size: 1em;
+  color: #e89a1a;                                  /* oro carico: si vede sulla carta */
+  text-shadow:
+    0 0 1px #7a4300,                               /* contorno scuro sottile */
+    0 0 6px #ffcf5a,
+    0 0 14px #ffa630;                              /* aloni oro e arancio */
+  animation: scintilla 1.8s ease-in-out infinite;
+}
+
+.frase-letta::before {
+  margin-right: 0.2em;
+}
+
+.frase-letta::after {
+  margin-left: 0.05em;
+  animation-delay: 0.9s;                           /* a turno con quella iniziale */
+}
+
+@keyframes scintilla {
+  0%, 100% { opacity: 0.35; transform: scale(0.65) rotate(0deg); }
+  50%      { opacity: 1;    transform: scale(1.25) rotate(25deg); }
+}
+
+/* ================= A6 – Il foglio che gira sulla rilegatura ================= */
+
+.foglio-che-gira {
+  position: absolute;
+  /* la misura di una pagina disegnata: se non combacia con il libro, regola questi 3 valori */
+    --larghezza-foglio: 40%;                         /* cambia solo questo per allargarlo o stringerlo */
+  top: 4%;
+  height: 84%;
+  width: var(--larghezza-foglio);
+  z-index: 2;                                      /* sopra il testo */
+  pointer-events: none;
+
+  /* pergamena: due macchie d'acquerello leggere (rosa e azzurra), come le pagine del libro,
+     e la carta piu' scura vicino alla rilegatura */
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(210, 165, 200, 0.25), transparent 45%),
+    radial-gradient(ellipse at 30% 75%, rgba(150, 200, 215, 0.22), transparent 50%),
+    linear-gradient(90deg, #d9c69c 0%, #f3e6c8 12%, #f7eed8 60%, #ecdcb8 100%);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: forwards;
+}
+
+/* Avanti: parte sopra la pagina DESTRA e gira sul suo bordo sinistro (la rilegatura) */
+.foglio-avanti {
+  left: 50%;
+  transform-origin: left center;
+  border-radius: 2px 10px 10px 2px;
+  animation-name: giro-avanti;
+}
+
+/* Indietro: parte sopra la pagina SINISTRA e gira sul suo bordo destro (la rilegatura) */
+.foglio-indietro {
+    left: calc(50% - var(--larghezza-foglio));       /* finisce sempre esattamente alla rilegatura */
+  transform-origin: right center;
+  border-radius: 10px 2px 2px 10px;
+  animation-name: giro-indietro;
+}
+
+/* perspective() dentro transform: la profondita' 3D vale solo per il foglio
+   (la scena del libro ha un filter, che altrimenti "appiattirebbe" il 3D).
+   Il foglio e' semitrasparente: si intravede il libro sotto, come carta sottile */
+@keyframes giro-avanti {
+  0%   { transform: perspective(2000px) rotateY(0deg);    filter: brightness(1);    opacity: 0.65; }
+  50%  { transform: perspective(2000px) rotateY(-90deg);  filter: brightness(0.9);  opacity: 0.5; }   /* di taglio: un po' in ombra */
+  85%  { transform: perspective(2000px) rotateY(-180deg); filter: brightness(1);    opacity: 0.6; }
+  100% { transform: perspective(2000px) rotateY(-180deg); opacity: 0; }                               /* atterrato: sfuma */
+}
+
+@keyframes giro-indietro {
+  0%   { transform: perspective(2000px) rotateY(0deg);   filter: brightness(1);    opacity: 0.65; }
+  50%  { transform: perspective(2000px) rotateY(90deg);  filter: brightness(0.9);  opacity: 0.5; }
+  85%  { transform: perspective(2000px) rotateY(180deg); filter: brightness(1);    opacity: 0.6; }
+  100% { transform: perspective(2000px) rotateY(180deg); opacity: 0; }
+}
+
+/* Il testo nuovo compare mentre il foglio atterra (dopo 0,4 s).
+   "backwards": invisibile durante l'attesa, poi torna normale (non blocca l'effetto di aria-busy) */
+.testo-compare {
+  animation: compare 0.5s ease 0.4s backwards;
+}
+
+@keyframes compare {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ================= "Riduci movimento" ================= */
+/* Per chi ha chiesto al sistema meno animazioni: luce ferma, niente foglio che gira, niente dissolvenze */
+@media (prefers-reduced-motion: reduce) {
+  .frase-letta,
+  .frase-letta::before,
+  .frase-letta::after,
+  .testo-compare {
+    animation: none;
+  }
+
+  .frase-letta {
+    box-shadow:
+      0 0 0.4em 0.2em rgba(255, 190, 80, 0.9),
+      0 0 1.6em 0.6em rgba(255, 145, 35, 0.5);
+  }
+
+  .frase-letta::before,
+  .frase-letta::after {
+    opacity: 0.9;
+  }
+
+  .foglio-che-gira {
+    display: none;
+  }
+}
+
+/* ================= Telefono ================= */
+/* Niente libro (sarebbe minuscolo): solo la pagina di testo su pergamena */
+@media (max-width: 768px) {
+  .libro-scena {
+    aspect-ratio: auto;
+    background: none;
+    filter: none;
+  }
+
+  .libro-pagina {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+
+  .libro-pagina-sx {
+    font-size: 1.1rem;
+    padding: 1.5rem 1.25rem;
+    background-color: var(--carta);
+    border-radius: 4px 8px 6px 10px / 8px 4px 10px 6px;
+    box-shadow: inset 0 0 30px rgba(110, 75, 35, 0.3), 0 10px 24px rgba(0, 0, 0, 0.5);
+  }
+
+  .libro-pagina-dx {
+    display: none;
+  }
+
+  /* sul telefono il libro non c'e': niente foglio che gira */
+  .foglio-che-gira {
+    display: none;
+  }
+}   /* ← FINE della @media del telefono: tutto quello che c'e' sotto vale sempre */
+
+/* ================= Modalita' immersiva (schermo intero) ================= */
+/* :root:fullscreen = "la pagina e' a schermo intero" (lo attiva il browser da solo) */
+
+/* il contenitore di Bootstrap toglie i margini: il libro puo' usare tutto lo schermo */
+:root:fullscreen main {
+  max-width: none;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* la pagina occupa tutta l'altezza; il libro parte dall'alto e scende di --spazio-sopra */
+:root:fullscreen .lettura {
+  --spazio-sopra: 10vh;                            /* piu' grande = libro piu' in basso */
+  min-height: 100vh;
+  padding-top: var(--spazio-sopra);
+  padding-bottom: 0;
+}
+
+/* il libro cresce il piu' possibile, ma senza mai uscire dallo schermo in altezza
+   (tolto anche lo spazio sopra) */
+:root:fullscreen .libro-scena {
+  max-width: min(1600px, calc((100vh - 3rem - var(--spazio-sopra)) * 1376 / 655));
+}
+/* Ultima pagina del capitolo: l'invito, scritto sulla pagina destra del libro */
+.fine-capitolo {
+  flex-direction: column;
+  gap: 0.8cqw;
+  text-align: center;
+  padding: 0 3cqw;
+  color: var(--inchiostro);
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 1.3cqw;
+  z-index: 2;
+}
+
+.fine-capitolo p {
+  margin: 0;
+}
+
+.fine-capitolo-titolo {
+  font-family: 'IM Fell English', Georgia, serif;
+  font-size: 2.2cqw;
+  color: #7a1f14;
+}
+
+.fine-capitolo .btn {
+  min-width: 55%;
+  font-size: 1.2cqw;
+}
