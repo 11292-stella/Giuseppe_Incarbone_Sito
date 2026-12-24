@@ -255,6 +255,11 @@
 /* ================= Telefono ================= */
 /* Niente libro (sarebbe minuscolo): solo la pagina di testo su pergamena */
 @media (max-width: 768px) {
+  /* la plancia sul telefono e' alta: piu' spazio in fondo, cosi' il testo non le resta sotto */
+  .lettura {
+    padding-bottom: 19rem;
+  }
+
   .libro-scena {
     aspect-ratio: auto;
     background: none;
@@ -263,6 +268,7 @@
 
   .libro-pagina {
     position: static;
+    left: auto;              /* senza: con position relative (AttesaNarratore.css) la pagina scivola a destra */
     width: auto;
     height: auto;
   }

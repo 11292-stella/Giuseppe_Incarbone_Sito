@@ -119,6 +119,7 @@
 @media (max-width: 768px) {
   .libro-scena .libro-pagina-sx {
     position: relative;
+    left: auto;
     min-height: 14rem;
   }
 } /* fine @media del telefono */
