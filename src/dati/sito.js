@@ -26,14 +26,33 @@ export const TRAMA = [
 export const AUTORE = {
   nome: 'Giuseppe Incarbone',
   foto: '/autore/giuseppe.jpg',
-  // Data di nascita, per calcolare l'età da sola ogni anno (anno-mese-giorno). Controlla che sia giusta!
-  nascita: '1984-01-05',
+  // Data di nascita, per calcolare l'età da sola ogni anno (anno-mese-giorno)
+  nascita: '1985-01-05',
   bio: [
     "Giuseppe Incarbone è nato su un'isola del Sud Italia, a cinque ore di volo dall'equatore. Da piccolo era un bambino quasi muto; ha iniziato a parlare a scuola, quando è stato costretto dagli insegnanti a rispondere all'appello. Per anni ha soddisfatto il volere di alcuni dèi pagani, ha contato tutto quello che gli passava per la testa, ha viaggiato dentro buchi neri uscendone indenne e, alla fine, in età adulta, ha smesso di nuovo di parlare per iniziare a scrivere. Questo è il suo primo romanzo.",
     // {ETA} viene sostituito con l'età calcolata dalla data di nascita
     "Forse tutto questo è vero. O forse l'ho sognato stanotte e mi sono confuso. Di sicuro c'è solo una cosa: mi chiamo Giuseppe, ho {ETA} anni (maledizione, speravo meno) e sono del Capricorno.",
   ],
 }
+
+export const WHATSAPP = {
+  // Il numero di Giuseppe con il prefisso, solo cifre, senza + e senza spazi (es. '393331234567').
+  // Finché è vuoto, il riquadro WhatsApp non compare sul sito.
+  numero: '393283588371',
+  // Il messaggio già scritto che trova chi apre la chat
+  messaggio: 'Ciao Giuseppe, ho ascoltato il primo capitolo de «Il silenzio verde acqua» e ',
+}
+
+// I profili di Giuseppe. Con il link vuoto ('') il pulsante porta alla pagina principale e mostra "presto".
+export const SOCIAL = [
+  { nome: 'Goodreads', descrizione: 'aggiungi il libro alla tua lista', link: '' },
+  { nome: 'aNobii', descrizione: 'la libreria dei lettori italiani', link: '' },
+  { nome: 'Instagram', descrizione: '', link: '' },
+  { nome: 'TikTok', descrizione: '', link: '' },
+  { nome: 'Facebook', descrizione: '', link: '' },
+  { nome: 'YouTube', descrizione: 'i capitoli letti ad alta voce', link: '' },
+  { nome: 'LinkedIn', descrizione: '', link: '' },
+]
 
 export const DEMO = {
   // Il libro della prova: solo il primo capitolo

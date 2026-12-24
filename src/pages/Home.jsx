@@ -1,5 +1,7 @@
 import { Link } from 'react-router'
 import { AUTORE, DEMO, LIBRO, TRAMA, etaAutore } from '../dati/sito'
+import ScriviAGiuseppe from '../components/ScriviAGiuseppe'
+import Social from '../components/Social'
 import '../styles/Home.css'
 
 /**
@@ -88,6 +90,12 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      {/* --- Scrivere a Giuseppe su WhatsApp (solo se c'e' il numero in dati/sito.js) --- */}
+      <ScriviAGiuseppe />
+
+      {/* --- I profili di Giuseppe --- */}
+      <Social />
 
       <footer className="home-piede">
         <p>

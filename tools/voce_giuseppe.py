@@ -34,6 +34,26 @@ frasi = []
 for pagina in sorted((CARTELLA / "pagine").glob("*.json"), key=lambda p: int(p.stem)):
     frasi += json.loads(pagina.read_text(encoding="utf-8"))["frasi"]
 
+
+def giuseppe_pronto():
+    """True se il servizio voce vede la voce clonata di Giuseppe (cioe' Chatterbox e' acceso e pronto)."""
+    try:
+        with urllib.request.urlopen("http://localhost:8082/api/voce/voci", timeout=20) as r:
+            voci = json.loads(r.read())["voci"]
+        return any(v["nome"] == VOCE and v.get("clonata") for v in voci)
+    except Exception:
+        return False
+
+
+# Se Chatterbox non e' pronto, il servizio voce leggerebbe con Riccardo: meglio aspettare
+for attesa in range(30):
+    if giuseppe_pronto():
+        break
+    print("Chatterbox non ancora pronto (la voce di Giuseppe non c'e'), riprovo tra 10 secondi...")
+    time.sleep(10)
+else:
+    sys.exit("La voce di Giuseppe non e' disponibile: controlla che il container eco-chatterbox sia acceso.")
+
 print(f"{len(frasi)} frasi da leggere con la voce di {VOCE}")
 inizio = time.time()
 for i, frase in enumerate(frasi, 1):
@@ -52,6 +72,10 @@ for i, frase in enumerate(frasi, 1):
             time.sleep(5)
     else:
         sys.exit(f"Frase {i} non riuscita: il servizio voce e Chatterbox sono accesi?")
+    # ogni 20 frasi controllo che Chatterbox sia ancora acceso (altrimenti arriverebbe Riccardo)
+    if i % 20 == 0 and not giuseppe_pronto():
+        file.unlink(missing_ok=True)
+        sys.exit("Chatterbox si e' spento: riaccendilo e rilancia lo script, riparte da qui.")
     minuti = (time.time() - inizio) / 60
     print(f"[{i}/{len(frasi)}] {minuti:.1f} min · {testo[:60]}")
 
