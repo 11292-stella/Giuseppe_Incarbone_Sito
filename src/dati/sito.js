@@ -46,7 +46,7 @@ export const WHATSAPP = {
 // I profili di Giuseppe. Con il link vuoto ('') il pulsante porta alla pagina principale e mostra "presto".
 export const SOCIAL = [
   { nome: 'Goodreads', descrizione: 'aggiungi il libro alla tua lista', link: '' },
-  { nome: 'aNobii', descrizione: 'la libreria dei lettori italiani', link: '' },
+  { nome: 'aNobii', descrizione: 'la libreria dei lettori italiani', link: 'https://www.anobii.com/it/013c4cd5e3b7437059/profile/activity' },
   { nome: 'Instagram', descrizione: '', link: '' },
   { nome: 'TikTok', descrizione: '', link: '' },
   { nome: 'Facebook', descrizione: '', link: '' },
