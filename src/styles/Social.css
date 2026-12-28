@@ -8,9 +8,15 @@
   list-style: none;
   padding: 0;
   margin: 1.25rem 0 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
+}
+
+.social-elenco li {
+  flex: 1 1 135px;
+  max-width: 200px;
 }
 
 .social-voce {
@@ -29,6 +35,17 @@
 .social-voce:focus-visible {
   background: rgba(201, 163, 78, 0.15);
   color: var(--oro-chiaro);
+}
+
+.social-icona {
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .social-voce small {

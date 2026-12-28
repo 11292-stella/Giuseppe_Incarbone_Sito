@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { SOCIAL } from '../dati/sito'
+import IconaSocial from './IconaSocial'
 import '../styles/Social.css'
 
 /**
@@ -17,11 +18,13 @@ export default function Social() {
           <li key={s.nome}>
             {s.link ? (
               <a className="social-voce" href={s.link} target="_blank" rel="noopener noreferrer" data-testid={`social-${s.nome}`}>
+                <IconaSocial nome={s.nome} />
                 <strong>{s.nome}</strong>
                 {s.descrizione && <small>{s.descrizione}</small>}
               </a>
             ) : (
               <Link className="social-voce social-presto" to="/" data-testid={`social-${s.nome}`}>
+                <IconaSocial nome={s.nome} />
                 <strong>{s.nome}</strong>
                 <small>presto</small>
               </Link>

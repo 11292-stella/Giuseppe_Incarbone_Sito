@@ -47,11 +47,11 @@ export const WHATSAPP = {
 export const SOCIAL = [
   { nome: 'Goodreads', descrizione: 'aggiungi il libro alla tua lista', link: 'https://www.goodreads.com/author/show/75181507.Giuseppe_Incarbone' },
   { nome: 'aNobii', descrizione: 'la libreria dei lettori italiani', link: 'https://www.anobii.com/it/013c4cd5e3b7437059/profile/activity' },
-  { nome: 'Instagram', descrizione: '', link: 'https://www.instagram.com/giuseppe_incarbone_aeterno/' },
-  { nome: 'TikTok', descrizione: '', link: '' },
-  { nome: 'Facebook', descrizione: '', link: '' },
+  { nome: 'Instagram', descrizione: 'foto, storie e novità sul libro', link: 'https://www.instagram.com/giuseppe_incarbone_aeterno/' },
+  { nome: 'TikTok', descrizione: 'brevi video dal romanzo', link: '' },
+  { nome: 'Facebook', descrizione: 'notizie e due chiacchiere', link: '' },
   { nome: 'YouTube', descrizione: 'i capitoli letti ad alta voce', link: '' },
-  { nome: 'LinkedIn', descrizione: '', link: '' },
+  { nome: 'LinkedIn', descrizione: 'il mio lato serio', link: '' },
 ]
 
 export const DEMO = {
