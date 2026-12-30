@@ -1,3 +1,9 @@
 {
-  "rewrites": [{ "source": "/((?!demo/|atmosfere/|img/|assets/).*)", "destination": "/index.html" }]
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/((?!demo/|atmosfere/|img/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import { AUTORE, DEMO, LIBRO, TRAMA } from '../dati/sito'
 import '../styles/Home.css'
+import { useMetaPagina } from '../hooks/useMetaPagina'
 
 /**
  * La pagina principale: il romanzo, dove comprarlo, la prova del lettore e l'autore.
  * Tutti i testi e i link vengono da dati/sito.js.
  */
 export default function Home() {
+  useMetaPagina('/')
   return (
     <div className="home" data-testid="home">
       {/* --- Il libro --- */}

@@ -11,6 +11,7 @@ import { leggiVoce, useVoceNarrante } from '../hooks/useVoceNarrante'
 import { leggiAtmosfera, salvaAtmosfera } from '../utils/atmosfera'
 import { leggiSegnalibro, salvaSegnalibro } from '../utils/segnalibro'
 import '../styles/Lettura.css'
+import { useMetaPagina } from '../hooks/useMetaPagina'
 
 // Quanti caratteri stanno, piu' o meno, nella pagina disegnata del libro.
 // Se il testo esce dalla carta, abbassa questo numero; se avanza spazio, alzalo.
@@ -55,6 +56,7 @@ function dividiInFogli(frasi) {
  * Sfogliando, un foglio di pergamena gira sulla rilegatura.
  */
 export default function Lettura() {
+  useMetaPagina('/libri/1')
   const { id } = useParams()                  // da "/libri/5" prende "5"
 
   // Si riparte dal segnalibro (se c'e'): la funzione dentro useState gira solo la prima volta

@@ -3,12 +3,14 @@ import ScriviAGiuseppe from '../components/ScriviAGiuseppe'
 import Social from '../components/Social'
 import { AUTORE, LIBRO, etaAutore } from '../dati/sito'
 import '../styles/Home.css'
+import { useMetaPagina } from '../hooks/useMetaPagina'
 
 /**
  * La pagina dell'autore: /autore
  * Foto, biografia (l'eta' si aggiorna da sola), il pulsante per scrivergli e i suoi profili.
  */
 export default function Autore() {
+  useMetaPagina('/autore')
   const eta = etaAutore()
 
   return (
