@@ -5,3 +5,5 @@ dist
 tools/modello/
 tools/*.txt
 public/demo/audio-giuseppe/
+# audiolibro completo: resta sul PC (va su uno storage privato, mai su GitHub)
+audiolibro/

@@ -195,6 +195,9 @@ export default function Lettura() {
         </div>
       )}
 
+      {/* Solo sul telefono in verticale: girandolo si apre il libro intero */}
+      <p className="suggerimento-orizzontale">↻ Ruota il telefono in orizzontale: il libro si apre davanti a te, con tutte e due le pagine</p>
+
       <div className="libro-scena" data-testid="lettura-libro">
         {/* Pagina sinistra: il testo.
             La key cambia a ogni foglio: il testo nuovo "compare" mentre il foglio che gira atterra */}
@@ -230,7 +233,15 @@ export default function Lettura() {
         {pagina && numero === totale && indice === fogli.length - 1 ? (
           <aside className="libro-pagina libro-pagina-dx fine-capitolo" data-testid="lettura-fine-capitolo">
             <p className="fine-capitolo-titolo">Qui finisce il primo capitolo</p>
-            <p>La storia di Giuseppe e Maria continua nel romanzo completo.</p>
+            <p>Vuoi che continui a raccontartela io, mentre tieni il libro in mano?</p>
+            <p>
+              Oppure ascoltala qui, mentre il povero Giuseppino insegue i libri e conta le zollette
+              di zucchero. Sbagliando il conto, ovviamente.
+            </p>
+            <p className="fine-capitolo-come">
+              Compra il libro, registrati sul sito e carica la conferma dell'ordine Amazon:
+              si sbloccano tutti i capitoli, letti da me.
+            </p>
             <a className="btn btn-amazon btn-sm" href={LIBRO.linkCartaceo} target="_blank" rel="noopener noreferrer">
               Copertina flessibile
             </a>

@@ -13,8 +13,8 @@ Come si usa:
        git push
 
 Se si interrompe, rilancialo: le frasi gia' fatte non le rifa'.
-Gli mp3 nuovi vanno prima in public/demo/audio-giuseppe; solo quando ci sono TUTTI
-sostituiscono quelli di Riccardo in public/demo/audio (cosi' non si mischiano le due voci).
+Gli mp3 nuovi vanno prima in public/demo/audio-giuseppe; solo quando ci sono TUTTI vengono ripuliti
+(come l'audiolibro) e sostituiscono quelli vecchi in public/demo/audio (cosi' non si mischiano le voci).
 """
 import json
 import shutil
@@ -79,7 +79,18 @@ for i, frase in enumerate(frasi, 1):
     minuti = (time.time() - inizio) / 60
     print(f"[{i}/{len(frasi)}] {minuti:.1f} min · {testo[:60]}")
 
-# Tutte pronte: prendono il posto di quelle di Riccardo
-for file in NUOVI.glob("*.mp3"):
-    shutil.copy2(file, CARTELLA / "audio" / file.name)
-print("Fatto! Ora il capitolo 1 lo legge Giuseppe. Puoi cancellare la cartella public/demo/audio-giuseppe.")
+# Tutte pronte: le ripulisco come l'audiolibro (via silenzi, fruscii e rumori in fondo),
+# aggiungo una piccola pausa dopo ogni frase e prendono il posto di quelle vecchie
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import audiolibro_giuseppe as a  # noqa: E402
+import subprocess  # noqa: E402
+
+pausa = a.silenzio(0.4, NUOVI)
+for frase in frasi:
+    pulita = a.uniforma(NUOVI / frase["audio"])
+    lista = NUOVI / "lista.txt"
+    lista.write_text(f"file '{pulita.as_posix()}'\nfile '{pausa.as_posix()}'\n", encoding="utf-8")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lista),
+                    "-ac", "1", "-ar", "24000", "-codec:a", "libmp3lame", "-b:a", "64k",
+                    str(CARTELLA / "audio" / frase["audio"])], check=True)
+print("Fatto! Ora il capitolo 1 lo legge Giuseppe con la voce nuova. Puoi cancellare la cartella public/demo/audio-giuseppe.")
