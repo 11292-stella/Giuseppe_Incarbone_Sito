@@ -89,7 +89,7 @@ def giuseppe_pronto():
 
 
 def aspetta_giuseppe():
-    for _ in range(30):
+    for _ in range(90):                                # fino a 15 minuti
         if giuseppe_pronto():
             return
         print("Chatterbox non ancora pronto (la voce di Giuseppe non c'e'), riprovo tra 10 secondi...")
@@ -97,16 +97,39 @@ def aspetta_giuseppe():
     sys.exit("La voce di Giuseppe non e' disponibile: controlla che il container eco-chatterbox sia acceso.")
 
 
+def frequenza(file):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(file)],
+                         capture_output=True, text=True).stdout.strip()
+    return int(out) if out.isdigit() else 0
+
+
 def sintesi(testo, file):
-    url = f"{SERVIZIO}/sintesi?testo={urllib.parse.quote(testo)}&voce={VOCE}"
-    for _ in range(3):
+    """Fa leggere la frase a Giuseppe. Se Chatterbox si e' spento, il servizio voce risponde con Riccardo
+    (Piper, 16000 Hz invece di 24000): quel file lo butto, aspetto che Chatterbox torni e riprovo."""
+    base = testo.rstrip(".!?…»")
+    da_provare = [testo] * 5
+    while da_provare:
+        variante = da_provare.pop(0)
+        url = f"{SERVIZIO}/sintesi?testo={urllib.parse.quote(variante)}&voce={VOCE}"
         try:
             with urllib.request.urlopen(url, timeout=600) as risposta:
                 file.write_bytes(risposta.read())
-            return
         except Exception as errore:
             print(f"  errore ({errore}), riprovo tra 5 secondi...")
             time.sleep(5)
+            continue
+        if frequenza(file) == 24000:
+            if variante != testo:
+                tieni_solo_la_prima(file)
+            return
+        file.unlink(missing_ok=True)
+        if giuseppe_pronto() and len(testo) < 12 and variante == testo:
+            # Chatterbox e' acceso ma non sa leggere una frase cosi' corta: la ripeto e poi taglio
+            print("  frase troppo corta per Chatterbox: la faccio leggere ripetuta e tengo la prima")
+            da_provare = [f"{testo} {testo}", f"{base}... {base}.", f"{base}, {base}, {base}."] * 2
+        elif not giuseppe_pronto():
+            print("  questa frase l'ha letta Riccardo: Chatterbox non risponde. Aspetto che torni...")
+            aspetta_giuseppe()
     sys.exit("Una frase non e' riuscita: il servizio voce e Chatterbox sono accesi? Rilancia lo script, riparte da qui.")
 
 
@@ -160,6 +183,17 @@ def toni_bassi_meno_alti(file, inizio, fine):
     return media("lowpass=f=1000") - media("highpass=f=3000")
 
 
+def tieni_solo_la_prima(file):
+    """Di "No. No." tiene solo il primo "No.": taglia alla prima pausa."""
+    tratti = tratti_di_voce(file, minimo=0.12)
+    if len(tratti) < 2:
+        return
+    corto = file.with_name(file.stem + "_corto.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(file), "-t", f"{tratti[0][1] + 0.1:.3f}",
+                    "-codec:a", "libmp3lame", "-b:a", "64k", str(corto)], check=True)
+    corto.replace(file)
+
+
 def uniforma(file):
     """Ripulisce una frase e la porta a 24000 Hz mono (se una l'ha letta Riccardo e' a 16000 Hz).
     - toglie il silenzio prima e dopo (le pause giuste le mettiamo noi);
@@ -203,10 +237,8 @@ def fai_capitolo(numero):
     inizio = time.time()
     for i, (testo, _) in enumerate(pezzi, 1):
         file = cartella / f"{i:04d}.mp3"
-        if file.exists() and file.stat().st_size > 1000:
+        if file.exists() and file.stat().st_size > 1000 and frequenza(file) == 24000:
             continue
-        if i % 20 == 0 and not giuseppe_pronto():       # se Chatterbox si spegne arriverebbe Riccardo
-            sys.exit("Chatterbox si e' spento: riaccendilo e rilancia lo script, riparte da qui.")
         sintesi(testo, file)
         print(f"[{numero:02d} · {i}/{len(pezzi)}] {(time.time() - inizio) / 60:.1f} min · {testo[:60]}")
 

@@ -35,6 +35,29 @@ for pagina in sorted((CARTELLA / "pagine").glob("*.json"), key=lambda p: int(p.s
     frasi += json.loads(pagina.read_text(encoding="utf-8"))["frasi"]
 
 
+def frequenza(file):
+    """La frequenza dell'audio: 24000 Hz se l'ha letta Giuseppe (Chatterbox), 16000 se Riccardo (Piper)."""
+    import subprocess
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(file)],
+                         capture_output=True, text=True).stdout.strip()
+    return int(out) if out.isdigit() else 0
+
+
+def tieni_solo_la_prima(file):
+    """Di "No. No." tiene solo il primo "No.": taglia alla prima pausa."""
+    import subprocess
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import audiolibro_giuseppe as a
+    tratti = a.tratti_di_voce(file, minimo=0.12)
+    if len(tratti) < 2:
+        return
+    fine = tratti[0][1] + 0.1
+    corto = file.with_name(file.stem + "_corto.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(file), "-t", f"{fine:.3f}",
+                    "-codec:a", "libmp3lame", "-b:a", "64k", str(corto)], check=True)
+    corto.replace(file)
+
+
 def giuseppe_pronto():
     """True se il servizio voce vede la voce clonata di Giuseppe (cioe' Chatterbox e' acceso e pronto)."""
     try:
@@ -58,20 +81,31 @@ print(f"{len(frasi)} frasi da leggere con la voce di {VOCE}")
 inizio = time.time()
 for i, frase in enumerate(frasi, 1):
     file = NUOVI / frase["audio"]
-    if file.exists() and file.stat().st_size > 1000:
+    if file.exists() and file.stat().st_size > 1000 and frequenza(file) == 24000:
         continue
     testo = frase["testo"].replace("*", "")          # gli asterischi del corsivo non si leggono
-    url = f"{SERVIZIO}?testo={urllib.parse.quote(testo)}&voce={VOCE}"
-    for tentativo in range(3):
+    # Le frasi cortissime ("No.") Chatterbox non le sa leggere (va in errore e il servizio passa a Riccardo):
+    # gliele faccio leggere ripetute ("No. No.") e poi tengo solo la prima, tagliando sulla pausa
+    base = testo.rstrip(".!?…")
+    varianti = [testo] if len(testo) >= 6 else [f"{testo} {testo}", f"{base}... {base}.", f"{base}, {base}, {base}."]
+    for tentativo, variante in enumerate(varianti * 2):
+        url = f"{SERVIZIO}?testo={urllib.parse.quote(variante)}&voce={VOCE}"
         try:
             with urllib.request.urlopen(url, timeout=300) as risposta:
                 file.write_bytes(risposta.read())
-            break
         except Exception as errore:
             print(f"  frase {i}: errore ({errore}), riprovo...")
             time.sleep(5)
+            continue
+        if frequenza(file) == 24000:                 # 24000 Hz = Giuseppe; 16000 = Riccardo (Chatterbox in errore)
+            if variante != testo:
+                tieni_solo_la_prima(file)
+            break
+        print(f"  frase {i}: l'ha letta Riccardo, provo in un altro modo...")
+        file.unlink(missing_ok=True)
+        time.sleep(3)
     else:
-        sys.exit(f"Frase {i} non riuscita: il servizio voce e Chatterbox sono accesi?")
+        sys.exit(f"Frase {i} non riuscita con la voce di Giuseppe: Chatterbox e' acceso?")
     # ogni 20 frasi controllo che Chatterbox sia ancora acceso (altrimenti arriverebbe Riccardo)
     if i % 20 == 0 and not giuseppe_pronto():
         file.unlink(missing_ok=True)
