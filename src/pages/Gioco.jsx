@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useMetaPagina } from '../hooks/useMetaPagina'
+import { LIBRO } from '../dati/sito'
 import { LIVELLI } from '../dati/livelli'
 import { aggiungiScorciatoie, caselleLibere, distanze, generaLabirinto } from '../utils/labirinto'
 import '../styles/Gioco.css'
@@ -20,7 +21,16 @@ const TASTI = {
   w: 'su', s: 'giu', a: 'sinistra', d: 'destra',
 }
 
-// Carica tutte le immagini di un livello (e quelle di Giuseppino)
+// Tutti i nomi di immagine che servono a un livello
+function nomiImmagini(livello) {
+  const nomi = [livello.muro, livello.pavimento, livello.portaChiusa, livello.portaAperta, ...new Set(livello.oggetti)]
+  livello.nemici.forEach((n) => nomi.push(...n.fotogrammi))
+  if (livello.mare) nomi.push(livello.mare.muro, livello.mare.pavimento)
+  if (livello.decorazioni) nomi.push(...livello.decorazioni.fotogrammi)
+  return nomi
+}
+
+// Carica le immagini del livello (e quelle di Giuseppino)
 function caricaImmagini(livello) {
   const nomi = {}
   for (const dir of Object.keys(DIREZIONI)) {
@@ -28,10 +38,7 @@ function caricaImmagini(livello) {
     for (let i = 0; i < 3; i++) nomi[`cammina_${dir}_${i}`] = `/gioco/giuseppino/cammina_${dir}_${i}.png`
   }
   nomi.paura = '/gioco/giuseppino/paura.png'
-  const cartella = `/gioco/${livello.cartella}`
-  for (const n of [livello.muro, livello.pavimento, livello.portaChiusa, livello.portaAperta, ...livello.nemico, ...new Set(livello.oggetti)]) {
-    nomi[n] = `${cartella}/${n}.png`
-  }
+  for (const n of nomiImmagini(livello)) nomi[n] = `/gioco/${livello.cartella}/${n}.png`
   return Promise.all(
     Object.entries(nomi).map(
       ([nome, src]) =>
@@ -45,29 +52,54 @@ function caricaImmagini(livello) {
   ).then(Object.fromEntries)
 }
 
-// Prepara un livello nuovo: labirinto, porta, oggetti e nemico
 // Sul telefono in verticale il labirinto si gira: piu' alto che largo
 function misure(livello) {
   const verticale = typeof window !== 'undefined' && window.innerWidth < 700 && window.innerHeight > window.innerWidth
   return verticale ? { righe: livello.righeTelefono, colonne: livello.colonneTelefono } : { righe: livello.righe, colonne: livello.colonne }
 }
 
+// Il mare occupa l'angolo in basso a destra, il piu' lontano dall'ingresso
+function nelMare(livello, righe, colonne, r, c) {
+  if (!livello.mare) return false
+  return r / (righe - 1) + c / (colonne - 1) > livello.mare.soglia
+}
+
+const stessa = (a, b) => a.riga === b.riga && a.colonna === b.colonna
+const fermo = (p) => ({ da: { riga: p.riga, colonna: p.colonna }, a: { riga: p.riga, colonna: p.colonna }, t: 1 })
+
+// Prepara un livello nuovo: labirinto, porta, oggetti e nemici
 function creaLivello(livello) {
   const { righe, colonne } = misure(livello)
   const mappa = aggiungiScorciatoie(generaLabirinto(righe, colonne), livello.scorciatoie)
   const ingresso = { riga: 1, colonna: 1 }
   const libere = caselleLibere(mappa, ingresso).sort((a, b) => b.distanza - a.distanza)
+  const mare = (p) => nelMare(livello, righe, colonne, p.riga, p.colonna)
 
-  // La porta: nel quarto di caselle piu' lontane dall'ingresso
-  const lontane = libere.slice(0, Math.max(1, Math.floor(libere.length / 4)))
+  // La porta: nel mare (se c'e') o nel quarto di caselle piu' lontane dall'ingresso
+  const nelleOnde = libere.filter(mare)
+  const lontane = nelleOnde.length ? nelleOnde.slice(0, 3) : libere.slice(0, Math.max(1, Math.floor(libere.length / 4)))
   const porta = lontane[Math.floor(Math.random() * lontane.length)]
 
-  // Il nemico parte dall'angolo opposto
-  const nemico = libere.find((l) => l.riga >= righe - 3 && l.colonna >= colonne - 3 && !(l.riga === porta.riga && l.colonna === porta.colonna)) || libere[1]
+  // I nemici: il primo parte dall'angolo opposto, gli altri sparsi lontano da Giuseppino
+  const partenze = []
+  const angolo = libere.find((l) => l.riga >= righe - 3 && l.colonna >= colonne - 3 && !stessa(l, porta)) || libere[1]
+  partenze.push(angolo)
+  const lontaniDaLui = libere.filter((l) => l.distanza > libere[0].distanza / 2 && !stessa(l, porta)).sort(() => Math.random() - 0.5)
+  for (let i = 1; i < livello.nemici.length; i++) {
+    const posto = lontaniDaLui.find((p) => !partenze.some((o) => Math.abs(o.riga - p.riga) + Math.abs(o.colonna - p.colonna) < 4)) || lontaniDaLui[i]
+    partenze.push(posto)
+  }
+  const nemici = livello.nemici.map((tipo, i) => ({
+    tipo,
+    partenza: { riga: partenze[i].riga, colonna: partenze[i].colonna },
+    ...fermo(partenze[i]),
+    attesa: tipo.attesa,
+    verso: 1,
+  }))
 
-  // Gli oggetti: sparsi, lontani dall'ingresso e mai uno sopra l'altro
-  const occupate = [porta, nemico]
-  const candidate = libere.filter((l) => l.distanza >= 4).sort(() => Math.random() - 0.5)
+  // Gli oggetti: sparsi, lontani dall'ingresso, mai in mare e mai uno sopra l'altro
+  const occupate = [porta, ...partenze]
+  const candidate = libere.filter((l) => l.distanza >= 4 && !mare(l)).sort(() => Math.random() - 0.5)
   const oggetti = []
   for (const tipo of livello.oggetti) {
     const posto = candidate.find((p) => !occupate.some((o) => Math.abs(o.riga - p.riga) + Math.abs(o.colonna - p.colonna) < 3))
@@ -76,6 +108,16 @@ function creaLivello(livello) {
     oggetti.push({ tipo, riga: posto.riga, colonna: posto.colonna, preso: false })
   }
 
+  // I gabbiani (solo decorazione): volano attraverso lo schermo
+  const decorazioni = livello.decorazioni
+    ? Array.from({ length: livello.decorazioni.quanti }, (_, i) => ({
+        x: Math.random() * colonne * C,
+        y: (i + 0.5) * ((righe * C) / livello.decorazioni.quanti),
+        v: 0.03 + Math.random() * 0.03,
+        fase: Math.random() * 1000,
+      }))
+    : []
+
   return {
     righe,
     colonne,
@@ -83,8 +125,9 @@ function creaLivello(livello) {
     ingresso,
     porta: { riga: porta.riga, colonna: porta.colonna },
     oggetti,
-    g: { da: { ...ingresso }, a: { ...ingresso }, t: 1, dir: 'giu' },
-    n: { partenza: { riga: nemico.riga, colonna: nemico.colonna }, da: { riga: nemico.riga, colonna: nemico.colonna }, a: { riga: nemico.riga, colonna: nemico.colonna }, t: 1, attesa: 1500 },
+    nemici,
+    decorazioni,
+    g: { ...fermo(ingresso), dir: 'giu' },
   }
 }
 
@@ -101,7 +144,11 @@ export default function Gioco() {
   const premutoRef = useRef(null) // la direzione tenuta premuta (tastiera o pulsanti)
   const immaginiRef = useRef({})
 
-  const [numLivello, setNumLivello] = useState(0)
+  // /gioca?livello=2 apre direttamente il secondo livello (comodo per provarlo)
+  const [numLivello, setNumLivello] = useState(() => {
+    const n = Number(new URLSearchParams(window.location.search).get('livello')) - 1
+    return n >= 0 && n < LIVELLI.length ? n : 0
+  })
   const [fase, setFase] = useState('inizio') // inizio | gioco | preso | vinto | perso
   const [vite, setVite] = useState(VITE)
   const [raccolti, setRaccolti] = useState(0)
@@ -171,9 +218,38 @@ export default function Gioco() {
       return true
     }
 
+    function muoviNemico(s, n, dt, bersaglio) {
+      if (n.attesa > 0) {
+        n.attesa -= dt
+        return
+      }
+      n.t += dt / n.tipo.passo
+      if (n.t < 1) return
+      n.da = { ...n.a }
+      const dist = distanze(s.mappa, bersaglio, [s.porta])
+      const vicine = Object.values(DIREZIONI)
+        .map((p) => ({ riga: n.a.riga + p.riga, colonna: n.a.colonna + p.colonna }))
+        .filter((v) => libera(s, v.riga, v.colonna, true))
+      if (!vicine.length) return
+      const scelta =
+        Math.random() < n.tipo.distrazione
+          ? vicine[Math.floor(Math.random() * vicine.length)]
+          : vicine.sort((x, y) => dist[x.riga][x.colonna] - dist[y.riga][y.colonna])[0]
+      if (scelta.colonna < n.a.colonna) n.verso = -1
+      if (scelta.colonna > n.a.colonna) n.verso = 1
+      n.a = scelta
+      n.t = 0
+    }
+
     function aggiorna(dt) {
       const s = statoRef.current
-      if (!s || faseRef.current !== 'gioco') return
+      if (!s) return
+      // i gabbiani volano sempre, anche a gioco fermo
+      s.decorazioni.forEach((d) => {
+        d.x += d.v * dt
+        if (d.x > s.colonne * C + C) d.x = -C
+      })
+      if (faseRef.current !== 'gioco') return
 
       // Giuseppino
       const g = s.g
@@ -182,17 +258,18 @@ export default function Gioco() {
         g.da = { ...g.a }
         // arrivato in una casella: raccoglie, esce, o continua a camminare
         s.oggetti.forEach((o) => {
-          if (!o.preso && o.riga === g.a.riga && o.colonna === g.a.colonna) {
+          if (!o.preso && stessa(o, g.a)) {
             o.preso = true
             setRaccolti(s.oggetti.filter((x) => x.preso).length)
           }
         })
-        if (g.a.riga === s.porta.riga && g.a.colonna === s.porta.colonna) {
+        if (stessa(g.a, s.porta)) {
           faseRef.current = 'vinto'
           setFase('vinto')
           return
         }
         const dir = premutoRef.current
+        g.t = 1
         if (dir) {
           g.dir = dir
           const p = DIREZIONI[dir]
@@ -201,37 +278,21 @@ export default function Gioco() {
           if (libera(s, r, c)) {
             g.a = { riga: r, colonna: c }
             g.t = 0
-          } else g.t = 1
-        } else g.t = 1
-      }
-
-      // L'ombra: segue Giuseppino (ogni tanto si distrae)
-      const n = s.n
-      if (n.attesa > 0) {
-        n.attesa -= dt
-      } else {
-        n.t += dt / livello.passoNemico
-        if (n.t >= 1) {
-          n.da = { ...n.a }
-          const bersaglio = g.t < 1 ? g.a : g.da
-          const dist = distanze(s.mappa, bersaglio, [s.porta])
-          const vicine = Object.values(DIREZIONI)
-            .map((p) => ({ riga: n.a.riga + p.riga, colonna: n.a.colonna + p.colonna }))
-            .filter((v) => libera(s, v.riga, v.colonna, true))
-          if (vicine.length) {
-            let scelta
-            if (Math.random() < livello.distrazione) scelta = vicine[Math.floor(Math.random() * vicine.length)]
-            else scelta = vicine.sort((x, y) => dist[x.riga][x.colonna] - dist[y.riga][y.colonna])[0]
-            n.a = scelta
-            n.t = 0
           }
         }
       }
 
+      // I nemici lo inseguono (ognuno con la sua velocita' e la sua distrazione)
+      const bersaglio = g.t < 1 ? g.a : g.da
+      s.nemici.forEach((n) => muoviNemico(s, n, dt, bersaglio))
+
       // Preso?
       const pg = interpola(g)
-      const pn = interpola(n)
-      if (Math.abs(pg.riga - pn.riga) + Math.abs(pg.colonna - pn.colonna) < 0.7) {
+      const preso = s.nemici.some((n) => {
+        const pn = interpola(n)
+        return n.attesa <= 0 && Math.abs(pg.riga - pn.riga) + Math.abs(pg.colonna - pn.colonna) < 0.7
+      })
+      if (preso) {
         s.vite -= 1
         faseRef.current = s.vite <= 0 ? 'perso' : 'preso'
         setVite(s.vite)
@@ -239,11 +300,27 @@ export default function Gioco() {
       }
     }
 
-    function disegnaSprite(img, colonna, riga, altezza, alzata = 0) {
+    function disegnaSprite(img, colonna, riga, altezza, alzata = 0, verso = 1) {
       if (!img) return
       const h = altezza
       const w = (img.width / img.height) * h
-      ctx.drawImage(img, colonna * C + C / 2 - w / 2, riga * C + C - h + 2 - alzata, w, h)
+      const x = colonna * C + C / 2
+      const y = riga * C + C + 2 - alzata
+      ctx.save()
+      ctx.translate(x, y)
+      ctx.scale(verso, 1)
+      ctx.drawImage(img, -w / 2, -h, w, h)
+      ctx.restore()
+    }
+
+    function disegnaNemico(n, ora) {
+      const fot = n.tipo.fotogrammi
+      const pn = interpola(n)
+      // mentre aspetta di uscire (la mano dal mare) si vede appena
+      ctx.globalAlpha = n.attesa > 0 ? 0.35 : 0.95
+      const img = immaginiRef.current[fot[Math.floor(ora / n.tipo.ritmo) % fot.length]]
+      disegnaSprite(img, pn.colonna, pn.riga, C * n.tipo.altezza, n.tipo.galleggia ? 4 + Math.sin(ora / 250) * 3 : 0, n.tipo.specchia ? n.verso : 1)
+      ctx.globalAlpha = 1
     }
 
     function disegna(ora) {
@@ -253,19 +330,21 @@ export default function Gioco() {
       ctx.fillRect(0, 0, canvas.width, canvas.height)
       if (!s) return
 
-      // Pavimento e muri
+      // Pavimento e muri (nel mare: acqua e ghiaccio)
       s.mappa.forEach((riga, r) =>
         riga.forEach((cella, c) => {
-          const img = cella === 1 ? im[livello.muro] : im[livello.pavimento]
+          const acqua = nelMare(livello, s.righe, s.colonne, r, c)
+          const nome = cella === 1 ? (acqua ? livello.mare.muro : livello.muro) : acqua ? livello.mare.pavimento : livello.pavimento
+          const img = im[nome]
           if (img) ctx.drawImage(img, c * C, r * C, C, C)
           else {
             ctx.fillStyle = cella === 1 ? '#4a2e16' : '#3a2a1c'
             ctx.fillRect(c * C, r * C, C, C)
           }
-          // l'ombra che lo scaffale fa sul pavimento: da' profondita'
-          if (cella === 0 && s.mappa[r - 1]?.[c] === 1) {
+          // l'ombra che il muro fa sul pavimento: da' profondita'
+          if (cella === 0 && s.mappa[r - 1]?.[c] === 1 && !acqua) {
             const sf = ctx.createLinearGradient(0, r * C, 0, r * C + C * 0.35)
-            sf.addColorStop(0, 'rgba(0,0,0,0.55)')
+            sf.addColorStop(0, 'rgba(0,0,0,0.5)')
             sf.addColorStop(1, 'rgba(0,0,0,0)')
             ctx.fillStyle = sf
             ctx.fillRect(c * C, r * C, C, C * 0.35)
@@ -273,8 +352,30 @@ export default function Gioco() {
         }),
       )
 
-      const aperta = s.oggetti.every((o) => o.preso)
+      // Il cielo grigio (solo nei livelli all'aperto)
+      if (livello.cielo) {
+        ctx.fillStyle = livello.cielo
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+      }
 
+      const aperta = s.oggetti.every((o) => o.preso)
+      const px = s.porta.colonna * C + C / 2
+      const py = s.porta.riga * C + C / 2
+
+      // La porta o il vortice: il vortice gira su se stesso, piu' veloce quando e' aperto
+      function disegnaPorta(alfa) {
+        ctx.globalAlpha = alfa
+        const img = im[aperta ? livello.portaAperta : livello.portaChiusa]
+        if (livello.vortice && img) {
+          const lato = C * 1.6
+          ctx.save()
+          ctx.translate(px, py)
+          ctx.rotate(ora / (aperta ? 700 : 1800))
+          ctx.drawImage(img, -lato / 2, -lato / 2, lato, lato)
+          ctx.restore()
+        } else disegnaSprite(img, s.porta.colonna, s.porta.riga, C * 1.15)
+        ctx.globalAlpha = 1
+      }
 
       // Giuseppino: cammina se si sta muovendo
       const g = s.g
@@ -283,34 +384,35 @@ export default function Gioco() {
       if (faseRef.current === 'preso' || faseRef.current === 'perso') img = im.paura
       else if (g.t < 1) img = im[`cammina_${g.dir}_${[0, 1, 2, 1][Math.floor(ora / 110) % 4]}`]
       else img = im[`fermo_${g.dir}`]
+      const disegnaGiuseppino = () => disegnaSprite(img, pg.colonna, pg.riga, C * 1.15)
 
-      // Il buio della biblioteca: si vede solo la luce della candela attorno a Giuseppino
-      const cx = pg.colonna * C + C / 2
-      const cy = pg.riga * C + C / 2
-      const raggio = C * (livello.luce + Math.sin(ora / 180) * 0.12 + Math.sin(ora / 67) * 0.05)
-      const pn = interpola(s.n)
+      if (livello.vortice) disegnaPorta(1)
 
-      // chi e' piu' in basso si disegna dopo (sta davanti)
-      const personaggi = [
-        { y: pg.riga, fn: () => disegnaSprite(img, pg.colonna, pg.riga, C * 1.15) },
-      ]
-      personaggi.sort((a, b) => a.y - b.y).forEach((p) => p.fn())
-
-      const buio = ctx.createRadialGradient(cx, cy, raggio * 0.35, cx, cy, raggio)
-      buio.addColorStop(0, 'rgba(255,190,110,0.10)')
-      buio.addColorStop(0.55, 'rgba(10,6,14,0.25)')
-      buio.addColorStop(1, 'rgba(6,4,10,0.72)')
-      ctx.fillStyle = buio
-      ctx.fillRect(0, 0, canvas.width, canvas.height)
-
-      // La porta chiusa, velata: si intravede da lontano
-      if (!aperta) {
-        ctx.globalAlpha = 0.75
-        disegnaSprite(im[livello.portaChiusa], s.porta.colonna, s.porta.riga, C * 1.15)
-        ctx.globalAlpha = 1
+      if (livello.buio) {
+        // Il buio della biblioteca: si vede solo la luce della candela attorno a Giuseppino
+        disegnaGiuseppino()
+        const cx = pg.colonna * C + C / 2
+        const cy = pg.riga * C + C / 2
+        const raggio = C * (livello.buio.luce + Math.sin(ora / 180) * 0.12 + Math.sin(ora / 67) * 0.05)
+        const buio = ctx.createRadialGradient(cx, cy, raggio * 0.35, cx, cy, raggio)
+        buio.addColorStop(0, 'rgba(255,190,110,0.10)')
+        buio.addColorStop(0.55, 'rgba(10,6,14,0.25)')
+        buio.addColorStop(1, 'rgba(6,4,10,0.72)')
+        ctx.fillStyle = buio
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
       }
 
-      // Gli oggetti galleggiano e brillano un po' anche al buio
+      // La porta (velata se chiusa, con la sua luce se aperta)
+      if (!livello.vortice) disegnaPorta(aperta ? 1 : 0.75)
+      if (aperta) {
+        const luce = ctx.createRadialGradient(px, py, 2, px, py, C * 1.6)
+        luce.addColorStop(0, 'rgba(80,240,210,0.5)')
+        luce.addColorStop(1, 'rgba(80,240,210,0)')
+        ctx.fillStyle = luce
+        ctx.fillRect(px - C * 2, py - C * 2, C * 4, C * 4)
+      }
+
+      // Gli oggetti galleggiano e brillano un po'
       s.oggetti.forEach((o, i) => {
         if (o.preso) return
         const su = Math.sin(ora / 300 + i) * 3
@@ -324,23 +426,35 @@ export default function Gioco() {
         disegnaSprite(im[o.tipo], o.colonna, o.riga, C * 0.62, 8 + su)
       })
 
-      // La porta aperta fa luce anche nel buio
-      if (aperta) {
-        const px = s.porta.colonna * C + C / 2
-        const py = s.porta.riga * C + C / 2
-        const luce = ctx.createRadialGradient(px, py, 2, px, py, C * 1.6)
-        luce.addColorStop(0, 'rgba(80,240,210,0.55)')
-        luce.addColorStop(1, 'rgba(80,240,210,0)')
-        ctx.fillStyle = luce
-        ctx.fillRect(px - C * 2, py - C * 2, C * 4, C * 4)
-        disegnaSprite(im[livello.portaAperta], s.porta.colonna, s.porta.riga, C * 1.15)
+      if (livello.buio) {
+        // al buio si vedono comunque i nemici (gli occhi che brillano)
+        s.nemici.forEach((n) => disegnaNemico(n, ora))
+      } else {
+        // all'aperto: chi e' piu' in basso sta davanti
+        const tutti = [
+          { y: pg.riga, fn: disegnaGiuseppino },
+          ...s.nemici.map((n) => ({ y: interpola(n).riga, fn: () => disegnaNemico(n, ora) })),
+        ]
+        tutti.sort((a, b) => a.y - b.y).forEach((p) => p.fn())
       }
 
-      // L'ombra si vede anche al buio (sono i suoi occhi che brillano)
-      ctx.globalAlpha = 0.9
-      const fotogramma = livello.nemico[Math.floor(ora / 160) % livello.nemico.length]
-      disegnaSprite(im[fotogramma], pn.colonna, pn.riga, C * 1.2, 4 + Math.sin(ora / 250) * 3)
-      ctx.globalAlpha = 1
+      // I gabbiani sopra a tutto
+      if (livello.decorazioni) {
+        const fot = livello.decorazioni.fotogrammi
+        s.decorazioni.forEach((d) => {
+          const gab = im[fot[Math.floor((ora + d.fase) / 140) % fot.length]]
+          if (!gab) return
+          const h = C * 0.75
+          const w = (gab.width / gab.height) * h
+          ctx.save()
+          ctx.translate(d.x, d.y + Math.sin((ora + d.fase) / 500) * 8)
+          ctx.rotate(Math.PI / 2) // volano verso destra
+          ctx.globalAlpha = 0.9
+          ctx.drawImage(gab, -w / 2, -h / 2, w, h)
+          ctx.restore()
+          ctx.globalAlpha = 1
+        })
+      }
     }
 
     function ciclo(ora) {
@@ -357,16 +471,16 @@ export default function Gioco() {
     }
   }, [pronto, livello])
 
-  // Preso dall'ombra: un attimo di paura, poi si riparte dall'ingresso
+  // Preso: un attimo di paura, poi si riparte dall'ingresso
   useEffect(() => {
     if (fase !== 'preso') return
     const t = setTimeout(() => {
       const s = statoRef.current
-      s.g = { da: { ...s.ingresso }, a: { ...s.ingresso }, t: 1, dir: 'giu' }
-      s.n.da = { ...s.n.partenza }
-      s.n.a = { ...s.n.partenza }
-      s.n.t = 1
-      s.n.attesa = 1500
+      s.g = { ...fermo(s.ingresso), dir: 'giu' }
+      s.nemici.forEach((n) => {
+        Object.assign(n, fermo(n.partenza))
+        n.attesa = Math.max(1500, n.tipo.attesa)
+      })
       premutoRef.current = null
       faseRef.current = 'gioco'
       setFase('gioco')
@@ -394,6 +508,10 @@ export default function Gioco() {
   )
 
   const prossimo = LIVELLI[numLivello + 1]
+  const vaiAlLivello = (i) => {
+    setNumLivello(i)
+    setFase('inizio')
+  }
 
   return (
     <section className="gioco" data-testid="pagina-gioco">
@@ -408,7 +526,7 @@ export default function Gioco() {
         <span title="Vite">{'❤️'.repeat(Math.max(0, vite))}{'🖤'.repeat(VITE - Math.max(0, vite))}</span>
         <span className="gioco-raccolti">
           {livello.nomeOggetti}: {raccolti}/{totale}
-          {raccolti === totale && ' · la porta è aperta!'}
+          {raccolti === totale && ` · ${livello.apertaTesto}`}
         </span>
       </div>
 
@@ -429,8 +547,13 @@ export default function Gioco() {
             ))}
             <p className="gioco-comandi">Frecce o WASD sul computer, i pulsanti sul telefono.</p>
             <button type="button" className="btn gioco-btn" onClick={inizia} disabled={!pronto}>
-              {pronto ? 'Gioca' : 'Accendo le candele…'}
+              {pronto ? 'Gioca' : 'Preparo il livello…'}
             </button>
+            {numLivello > 0 && (
+              <button type="button" className="btn gioco-btn gioco-btn-secondario" onClick={() => vaiAlLivello(0)}>
+                Torna al livello 1
+              </button>
+            )}
           </div>
         )}
 
@@ -440,14 +563,19 @@ export default function Gioco() {
             <h2>Ce l'ha fatta!</h2>
             <p>{livello.vittoria}</p>
             {prossimo ? (
-              <button type="button" className="btn gioco-btn" onClick={() => { setNumLivello(numLivello + 1); setFase('inizio') }}>
+              <button type="button" className="btn gioco-btn" onClick={() => vaiAlLivello(numLivello + 1)}>
                 Livello {numLivello + 2}: {prossimo.nome}
               </button>
             ) : (
-              <p className="gioco-prossimo">Il prossimo livello è il mare. Giuseppino sta ancora imparando a nuotare: torna presto.</p>
+              <>
+                <p className="gioco-prossimo">{livello.finale}</p>
+                <a className="btn gioco-btn" href={LIBRO.linkCartaceo} target="_blank" rel="noopener noreferrer">
+                  Scoprilo nel libro
+                </a>
+              </>
             )}
             <button type="button" className="btn gioco-btn gioco-btn-secondario" onClick={inizia}>
-              Rigioca
+              Rigioca questo livello
             </button>
           </div>
         )}
@@ -455,7 +583,7 @@ export default function Gioco() {
         {fase === 'perso' && (
           <div className="gioco-velo" data-testid="gioco-perso">
             <img src="/gioco/giuseppino/sconfitta.png" alt="" className="gioco-velo-img" />
-            <h2>L'ombra l'ha preso</h2>
+            <h2>{livello.presoTitolo}</h2>
             <p>{livello.sconfitta}</p>
             <button type="button" className="btn gioco-btn" onClick={inizia}>
               Riprova
