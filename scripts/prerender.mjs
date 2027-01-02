@@ -51,7 +51,7 @@ const libro = {
 }
 
 const linkAmazon = `<p><a href="${LIBRO.linkCartaceo}">Copertina flessibile su Amazon (${esc(LIBRO.prezzoCartaceo)})</a> · <a href="${LIBRO.linkEbook}">eBook Kindle su Amazon (${esc(LIBRO.prezzoEbook)}), incluso in Kindle Unlimited</a></p>`
-const menu = `<nav><a href="/">Il libro</a> · <a href="/autore">L'autore</a> · <a href="/libri/${DEMO.libroId}">Ascolta il capitolo 1</a></nav>`
+const menu = `<nav><a href="/">Il libro</a> · <a href="/autore">L'autore</a> · <a href="/libri/${DEMO.libroId}">Ascolta il capitolo 1</a> · <a href="/gioca">Gioca con Giuseppino</a></nav>`
 
 // Il testo di ogni pagina (lo stesso che si vede sul sito, in HTML semplice)
 const CONTENUTI = {
@@ -74,6 +74,10 @@ ${AUTORE.bio.map((p) => `<p>${esc(p.replace('{ETA}', etaAutore()))}</p>`).join('
 <h1>${esc(DEMO.titolo)}: ${esc(DEMO.sottotitolo)}</h1>
 <p>Ascolta gratis il primo capitolo de «${esc(LIBRO.titolo)}» di ${esc(LIBRO.autore)}, letto con la sua voce ricreata con l'intelligenza artificiale, in un libro antico che si sfoglia da solo.</p>
 ${linkAmazon}`,
+  '/gioca': `${menu}
+<h1>Gioca con Giuseppino</h1>
+<p>Giuseppino si è perso in biblioteca. Raccogli le zollette di zucchero, il bicchiere di sabbia e il diario per aprire la porta, e scappa dall'ombra. Un mini gioco gratuito di ${esc(LIBRO.autore)}, autore de «${esc(LIBRO.titolo)}».</p>
+<p><a href="/">Scopri il libro</a></p>`,
 }
 
 function pagina(percorso) {

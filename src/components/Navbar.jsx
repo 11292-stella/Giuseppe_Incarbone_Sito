@@ -56,6 +56,11 @@ export default function Navbar() {
               </NavLink>
             </li>
             <li className="nav-item">
+              <NavLink to="/gioca" className={classeLink} data-testid="nav-gioco">
+                Gioca con Giuseppino
+              </NavLink>
+            </li>
+            <li className="nav-item">
               <a className="nav-link" href={LIBRO.linkCartaceo} target="_blank" rel="noopener noreferrer" data-testid="nav-amazon">
                 Compra su Amazon
               </a>

@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/((?!demo/|atmosfere/|img/|assets/).*)",
+      "source": "/((?!demo/|atmosfere/|img/|assets/|gioco/).*)",
       "destination": "/index.html"
     }
   ]

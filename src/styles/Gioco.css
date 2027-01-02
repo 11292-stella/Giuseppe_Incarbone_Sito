@@ -1,0 +1,175 @@
+/* La pagina del gioco di Giuseppino */
+.gioco {
+  max-width: 900px;
+  margin: 0 auto;
+  color: var(--carta-chiara);
+  text-align: center;
+}
+
+.gioco-testa h1 {
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  color: var(--oro-chiaro);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  margin-bottom: 0.2rem;
+}
+
+.gioco-livello {
+  color: var(--oro);
+  font-style: italic;
+  margin-bottom: 0.8rem;
+}
+
+.gioco-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.4rem 0.9rem;
+  margin-bottom: 0.5rem;
+  background: rgba(20, 12, 5, 0.75);
+  border: 1px solid rgba(201, 163, 78, 0.5);
+  border-radius: 8px;
+  font-size: 1.05rem;
+}
+
+.gioco-schermo {
+  position: relative;
+  border: 4px solid var(--legno);
+  outline: 2px solid var(--oro);
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.75);
+  background: #120c08;
+  line-height: 0;
+}
+
+.gioco-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+}
+
+/* Le schermate sopra il gioco: inizio, vittoria, sconfitta */
+.gioco-velo {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+  background: radial-gradient(circle at center, rgba(25, 15, 8, 0.82), rgba(8, 5, 3, 0.95));
+  line-height: 1.4;
+  overflow: auto;
+}
+
+.gioco-velo h2 {
+  font-family: 'Cinzel', 'EB Garamond', serif;
+  color: var(--oro-chiaro);
+  margin: 0;
+}
+
+.gioco-velo p {
+  max-width: 34rem;
+  margin: 0;
+}
+
+.gioco-velo-img {
+  height: clamp(70px, 18vw, 130px);
+  image-rendering: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6));
+}
+
+.gioco-comandi {
+  font-size: 0.9rem;
+  color: var(--oro);
+}
+
+.gioco-btn {
+  background: linear-gradient(180deg, var(--oro-chiaro), var(--oro));
+  color: var(--inchiostro);
+  border: 1px solid #8a6a2a;
+  font-weight: 600;
+  padding: 0.45rem 1.6rem;
+  margin-top: 0.3rem;
+}
+
+.gioco-btn:hover,
+.gioco-btn:focus {
+  background: var(--oro-chiaro);
+  color: var(--inchiostro);
+}
+
+.gioco-btn-secondario {
+  background: transparent;
+  color: var(--oro-chiaro);
+  border-color: var(--oro);
+}
+
+.gioco-prossimo {
+  font-style: italic;
+  color: #7fe6d2;
+}
+
+/* La croce di pulsanti: solo sugli schermi touch */
+.gioco-pulsanti {
+  display: none;
+  grid-template-areas:
+    '. su .'
+    'sinistra . destra'
+    '. giu .';
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 64px);
+  gap: 6px;
+  justify-content: center;
+  margin: 1rem auto 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .gioco-pulsanti {
+    display: grid;
+  }
+}
+
+.gioco-freccia {
+  border-radius: 14px;
+  border: 2px solid var(--oro);
+  background: rgba(40, 25, 12, 0.85);
+  color: var(--oro-chiaro);
+  font-size: 1.6rem;
+  touch-action: none;
+}
+
+.gioco-freccia:active {
+  background: var(--oro);
+  color: var(--inchiostro);
+}
+
+.gioco-freccia-su { grid-area: su; }
+.gioco-freccia-giu { grid-area: giu; }
+.gioco-freccia-sinistra { grid-area: sinistra; }
+.gioco-freccia-destra { grid-area: destra; }
+
+.gioco-piede {
+  margin-top: 1.2rem;
+  font-size: 0.95rem;
+}
+
+.gioco-piede a {
+  color: var(--oro-chiaro);
+}
+
+@media (max-width: 576px) {
+  .gioco-hud {
+    font-size: 0.9rem;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .gioco-velo {
+    font-size: 0.9rem;
+    padding: 0.6rem;
+  }
+}

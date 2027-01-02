@@ -21,4 +21,9 @@ export const PAGINE = {
     descrizione:
       "Il primo capitolo de «Il silenzio verde acqua», letto con la voce di Giuseppe Incarbone ricreata con l'intelligenza artificiale, in un libro antico che si sfoglia da solo.",
   },
+  '/gioca': {
+    titolo: 'Gioca con Giuseppino – il mini gioco de «Il silenzio verde acqua»',
+    descrizione:
+      "Aiuta Giuseppino a uscire dalla biblioteca buia: raccogli le zollette di zucchero, la sabbia e il diario e scappa dall'ombra. Il mini gioco gratuito di Giuseppe Incarbone, autore de «Il silenzio verde acqua».",
+  },
 }
