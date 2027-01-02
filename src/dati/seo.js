@@ -24,6 +24,6 @@ export const PAGINE = {
   '/gioca': {
     titolo: 'Gioca con Giuseppino – il mini gioco de «Il silenzio verde acqua»',
     descrizione:
-      "Aiuta Giuseppino a scappare dalla biblioteca buia e dalla spiaggia del sogno: zollette di zucchero, conchiglie, un'ombra e una mano che esce dal mare. Il mini gioco gratuito di Giuseppe Incarbone, autore de «Il silenzio verde acqua».",
+      "Aiuta Giuseppino a scappare dalla biblioteca buia e dalla spiaggia del sogno, poi a ritrovare Stella Maris nella notte: zollette di zucchero, conchiglie, ombre e una mano che esce dal mare. Il mini gioco gratuito di Giuseppe Incarbone, autore de «Il silenzio verde acqua».",
   },
 }

@@ -63,6 +63,37 @@ export const LIVELLI = [
     vittoria: 'Giuseppino si è buttato nel vortice. Ha chiuso gli occhi, ovviamente. E ha contato fino a tre, sbagliando.',
     presoTitolo: 'Preso!',
     sconfitta: 'Giuseppino dice che la sabbia lo rallentava. Anche la paura, un pochino.',
-    finale: 'Dove porta il vortice? Giuseppe lo sa. Tu lo scopri nel libro.',
+  },
+  {
+    nome: 'La notte di Stella Maris',
+    cartella: 'spiaggia',
+    muro: 'mare', // di notte tutto e' mare: si cammina solo sul ghiaccio
+    pavimento: 'ghiaccio',
+    portaChiusa: 'stella/stella_fermo_giu', // l'uscita e' lei
+    portaAperta: 'stella/stella_fermo_giu',
+    guida: true, // la sua luce si vede da lontano e la stellina accanto a Giuseppino indica dov'e'
+    nemici: [
+      { fotogrammi: ['biblioteca/ombra_0', 'biblioteca/ombra_1', 'biblioteca/ombra_2', 'biblioteca/ombra_3'], passo: 360, distrazione: 0.25, attesa: 2000, altezza: 1.2, ritmo: 160, galleggia: true },
+      { fotogrammi: ['biblioteca/ombra_0', 'biblioteca/ombra_1', 'biblioteca/ombra_2', 'biblioteca/ombra_3'], passo: 420, distrazione: 0.35, attesa: 3500, altezza: 1.2, ritmo: 170, galleggia: true },
+    ],
+    oggetti: [], // niente da raccogliere: basta raggiungerla
+    nomeOggetti: '',
+    apertaTesto: 'Segui la stella fino a Stella Maris',
+    righe: 13,
+    colonne: 17,
+    righeTelefono: 15,
+    colonneTelefono: 11,
+    scorciatoie: 18,
+    cielo: 'rgba(10, 25, 60, 0.35)', // la notte blu
+    buio: { luce: 2.9, spegne: true }, // le ombre, avvicinandosi, spengono la luce
+    stelle: 60, // le stelle riflesse sul mare
+    intro: [
+      'Dopo il vortice, la notte. Giuseppino è sul mare ghiacciato e non vede quasi niente.',
+      'Ma da qualche parte c\'è Stella Maris, la stella che guida i naviganti. Segui la stellina: ti indica dov\'è lei. E stai lontano dalle ombre: quando si avvicinano, la luce si spegne.',
+    ],
+    vittoria: 'Stella Maris l\'ha ritrovato. Come sempre. Giuseppino giura che si era fermato solo un attimo a contare le stelle.',
+    presoTitolo: 'Buio pesto',
+    sconfitta: 'Le ombre hanno spento la luce. Giuseppino dice che stava andando verso la stella sbagliata. Ce n\'era solo una.',
+    finale: 'Il resto della storia? Giuseppe lo sa. Tu lo scopri nel libro.',
   },
 ]

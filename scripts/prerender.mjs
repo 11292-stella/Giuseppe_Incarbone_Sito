@@ -76,7 +76,7 @@ ${AUTORE.bio.map((p) => `<p>${esc(p.replace('{ETA}', etaAutore()))}</p>`).join('
 ${linkAmazon}`,
   '/gioca': `${menu}
 <h1>Gioca con Giuseppino</h1>
-<p>Giuseppino si è perso in biblioteca. Raccogli le zollette di zucchero, il bicchiere di sabbia e il diario per aprire la porta, e scappa dall'ombra. Poi la spiaggia: conchiglie, uomini deformi, la mano di Incubo e il vortice. Un mini gioco gratuito di ${esc(LIBRO.autore)}, autore de «${esc(LIBRO.titolo)}».</p>
+<p>Giuseppino si è perso in biblioteca. Raccogli le zollette di zucchero, il bicchiere di sabbia e il diario per aprire la porta, e scappa dall'ombra. Poi la spiaggia: conchiglie, uomini deformi, la mano di Incubo e il vortice. Infine la notte sul mare, dove solo la stella di Stella Maris indica la strada. Un mini gioco gratuito di ${esc(LIBRO.autore)}, autore de «${esc(LIBRO.titolo)}».</p>
 <p><a href="/">Scopri il libro</a></p>`,
 }
 

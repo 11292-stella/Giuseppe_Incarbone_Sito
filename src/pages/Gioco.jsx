@@ -38,7 +38,8 @@ function caricaImmagini(livello) {
     for (let i = 0; i < 3; i++) nomi[`cammina_${dir}_${i}`] = `/gioco/giuseppino/cammina_${dir}_${i}.png`
   }
   nomi.paura = '/gioco/giuseppino/paura.png'
-  for (const n of nomiImmagini(livello)) nomi[n] = `/gioco/${livello.cartella}/${n}.png`
+  // un nome con la barra ("stella/stella_fermo_giu") prende l'immagine da un'altra cartella
+  for (const n of nomiImmagini(livello)) nomi[n] = n.includes('/') ? `/gioco/${n}.png` : `/gioco/${livello.cartella}/${n}.png`
   return Promise.all(
     Object.entries(nomi).map(
       ([nome, src]) =>
@@ -118,9 +119,15 @@ function creaLivello(livello) {
       }))
     : []
 
+  // Le stelle riflesse sul mare (solo nei livelli di notte)
+  const stelle = livello.stelle
+    ? Array.from({ length: livello.stelle }, () => ({ x: Math.random() * colonne * C, y: Math.random() * righe * C, fase: Math.random() * 6 }))
+    : []
+
   return {
     righe,
     colonne,
+    stelle,
     mappa,
     ingresso,
     porta: { riga: porta.riga, colonna: porta.colonna },
@@ -129,6 +136,19 @@ function creaLivello(livello) {
     decorazioni,
     g: { ...fermo(ingresso), dir: 'giu' },
   }
+}
+
+// Disegna una stellina a cinque punte
+function stellina(ctx, x, y, r, colore) {
+  ctx.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const raggio = i % 2 === 0 ? r : r * 0.45
+    const angolo = -Math.PI / 2 + (i * Math.PI) / 5
+    ctx.lineTo(x + Math.cos(angolo) * raggio, y + Math.sin(angolo) * raggio)
+  }
+  ctx.closePath()
+  ctx.fillStyle = colore
+  ctx.fill()
 }
 
 const interpola = (m) => ({
@@ -393,7 +413,16 @@ export default function Gioco() {
         disegnaGiuseppino()
         const cx = pg.colonna * C + C / 2
         const cy = pg.riga * C + C / 2
-        const raggio = C * (livello.buio.luce + Math.sin(ora / 180) * 0.12 + Math.sin(ora / 67) * 0.05)
+        let forza = 1
+        if (livello.buio.spegne) {
+          // le ombre spengono la luce: piu' sono vicine, piu' si fa buio
+          const vicino = Math.min(...s.nemici.map((n) => {
+            const pn = interpola(n)
+            return Math.hypot(pn.riga - pg.riga, pn.colonna - pg.colonna)
+          }))
+          forza = 0.55 + 0.45 * Math.min(1, vicino / 4)
+        }
+        const raggio = C * forza * (livello.buio.luce + Math.sin(ora / 180) * 0.12 + Math.sin(ora / 67) * 0.05)
         const buio = ctx.createRadialGradient(cx, cy, raggio * 0.35, cx, cy, raggio)
         buio.addColorStop(0, 'rgba(255,190,110,0.10)')
         buio.addColorStop(0.55, 'rgba(10,6,14,0.25)')
@@ -402,8 +431,30 @@ export default function Gioco() {
         ctx.fillRect(0, 0, canvas.width, canvas.height)
       }
 
+      // Le stelle riflesse sull'acqua brillano anche al buio
+      s.stelle.forEach((st) => {
+        ctx.globalAlpha = 0.25 + 0.35 * (0.5 + 0.5 * Math.sin(ora / 600 + st.fase))
+        stellina(ctx, st.x, st.y, 2.5, '#e8f4ff')
+      })
+      ctx.globalAlpha = 1
+
+      // La guida (Stella Maris) fa una grande luce che si vede da lontano
+      if (livello.guida) {
+        const alone = ctx.createRadialGradient(px, py, 4, px, py, C * 2.6)
+        alone.addColorStop(0, 'rgba(255,240,190,0.45)')
+        alone.addColorStop(0.5, 'rgba(90,230,210,0.18)')
+        alone.addColorStop(1, 'rgba(90,230,210,0)')
+        ctx.fillStyle = alone
+        ctx.fillRect(px - C * 3, py - C * 3, C * 6, C * 6)
+      }
+
       // La porta (velata se chiusa, con la sua luce se aperta)
       if (!livello.vortice) disegnaPorta(aperta ? 1 : 0.75)
+      if (livello.guida) {
+        // la stella sopra la sua testa
+        const r = 7 + Math.sin(ora / 300) * 1.5
+        stellina(ctx, px, py - C * 0.95, r, '#fff3b0')
+      }
       if (aperta) {
         const luce = ctx.createRadialGradient(px, py, 2, px, py, C * 1.6)
         luce.addColorStop(0, 'rgba(80,240,210,0.5)')
@@ -436,6 +487,17 @@ export default function Gioco() {
           ...s.nemici.map((n) => ({ y: interpola(n).riga, fn: () => disegnaNemico(n, ora) })),
         ]
         tutti.sort((a, b) => a.y - b.y).forEach((p) => p.fn())
+      }
+
+      // La stella polare: gira attorno a Giuseppino e indica dove si trova Stella Maris
+      if (livello.guida && faseRef.current === 'gioco') {
+        const gx = pg.colonna * C + C / 2
+        const gy = pg.riga * C + C / 2 - 8
+        const ang = Math.atan2(py - gy, px - gx)
+        const d = C * 0.85
+        ctx.globalAlpha = 0.75 + 0.25 * Math.sin(ora / 200)
+        stellina(ctx, gx + Math.cos(ang) * d, gy + Math.sin(ang) * d, 6, '#fff3b0')
+        ctx.globalAlpha = 1
       }
 
       // I gabbiani sopra a tutto
@@ -525,8 +587,8 @@ export default function Gioco() {
       <div className="gioco-hud" aria-live="polite">
         <span title="Vite">{'❤️'.repeat(Math.max(0, vite))}{'🖤'.repeat(VITE - Math.max(0, vite))}</span>
         <span className="gioco-raccolti">
-          {livello.nomeOggetti}: {raccolti}/{totale}
-          {raccolti === totale && ` · ${livello.apertaTesto}`}
+          {totale > 0 ? `${livello.nomeOggetti}: ${raccolti}/${totale}` : ''}
+          {raccolti === totale && `${totale > 0 ? ' · ' : ''}${livello.apertaTesto}`}
         </span>
       </div>
 
